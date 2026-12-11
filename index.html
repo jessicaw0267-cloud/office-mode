@@ -73,14 +73,14 @@
       pointer-events: none;
     }
 
-    /* ★ 左上角空間導覽列（我的座位 / 會議室） */
+    /* ★ 左上角空間導覽列（我的座位 / 會議室 / 代幣預留） */
     .room-nav-bar {
       position: fixed;
       top: 18px;
       left: 18px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: rgba(42, 32, 30, 0.8);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -117,6 +117,20 @@
       color: #ffffff;
       font-weight: 700;
       box-shadow: 0 2px 10px rgba(232, 156, 174, 0.45);
+    }
+
+    .coin-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 230, 180, 0.14);
+      border: 1px solid rgba(255, 220, 150, 0.3);
+      color: #ffe4a3;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 2px;
     }
 
     /* 右上角懸浮設定鍵 */
@@ -193,6 +207,16 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* 靠近最右邊的飲料杯提示標籤往左對齊，避免超出螢幕 */
+    .spot-drink::after {
+      left: auto;
+      right: 0;
+      transform: translateY(6px);
+    }
+    .spot-drink:hover::after {
+      transform: translateY(0);
+    }
+
     /* 各大功能互動區位置 */
     .spot-monitor {
       left: 28.9%;
@@ -207,6 +231,15 @@
       top: 36.8%;
       width: 14.8%;
       height: 29.0%;
+    }
+
+    /* ★ 右側貓咪冰拿鐵（切換回家／房間模式） */
+    .spot-drink {
+      left: 91.6%;
+      top: 44.5%;
+      width: 7.8%;
+      height: 25.0%;
+      border-radius: 16px;
     }
 
     .spot-phone {
@@ -237,7 +270,7 @@
       height: 11.0%;
     }
 
-    /* ★ 加大版實體拍立得卡片元件（寬度提升至 10.2%，視覺清晰不吃力） */
+    /* ★ 加大版實體拍立得卡片元件 */
     .polaroid-card {
       position: absolute;
       width: 10.2%;
@@ -474,6 +507,7 @@
   <nav class="room-nav-bar" aria-label="辦公室空間切換">
     <button class="room-nav-btn active">💻 我的座位</button>
     <button class="room-nav-btn" onclick="goToMeetingRoom()">📊 會議室</button>
+    <div class="coin-badge" title="完成今日待辦可獲得工作代幣">🪙 <span id="coinCount">0</span></div>
   </nav>
 
   <!-- 右上角設定鍵 -->
@@ -507,6 +541,7 @@
       <!-- 互動熱區 -->
       <div class="hotspot spot-monitor" data-label="💻 電腦螢幕（自訂桌布 / 今日待辦）" onclick="openPreview('電腦螢幕看板', '之後這裡會放你的自訂桌布、今日待辦清單與工作代幣計數器！')"></div>
       <div class="hotspot spot-calendar" data-label="📅 互動月曆與提醒" onclick="openPreview('互動式月曆', '之後點這裡會展開完整月曆，支援新增行程與電腦桌面準時提醒！')"></div>
+      <div class="hotspot spot-drink" data-label="🏠 下班回家（切換房間模式）" onclick="goToHomeRoom()"></div>
       <div class="hotspot spot-phone" data-label="📱 手機聊天室" onclick="openPreview('專屬手機', '之後點這裡會滑出聊天視窗，可以直接用對話安排行程！')"></div>
       <div class="hotspot spot-notes" data-label="📝 置頂急件便利貼" onclick="openPreview('貓咪便利貼', '之後會自動同步顯示你最急的 2 件待辦事項！')"></div>
       <div class="hotspot ghost-btn spot-figure" data-label="✨ 桌上小公仔" onclick="openPreview('桌上小公仔', '之後點公仔會跳出專屬的陪伴小語彩蛋！')"></div>
@@ -724,11 +759,17 @@
       }
     }
 
-    // 5. 前往會議室（獨立檔案 meeting.html 預留入口）
+    // 5. 獨立頁面入口預留（會議室 / 回家房間模式）
     function goToMeetingRoom() {
       // 之後建立好 meeting.html 時，只要將下面這行註解打開即可直接跳轉：
       // window.location.href = './meeting.html';
       openPreview('📊 前往會議室（meeting.html）', '已預留獨立檔案接口！等之後我們把 meeting.html（週目標白板＋AI 碎念工作整理）寫好放上去，點這裡就會直接走進會議室囉。');
+    }
+
+    function goToHomeRoom() {
+      // 之後建立好 home.html 時，只要將下面這行註解打開即可直接跳轉：
+      // window.location.href = './home.html';
+      openPreview('🏠 下班回家（home.html）', '已把「切換回家／房間貼貼模式」綁定在右邊的貓咪冰拿鐵上了！等之後做好 home.html，點這杯飲料就會直接收工回家。');
     }
 
     // 6. 小燈籠切換護眼暖光
