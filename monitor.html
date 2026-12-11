@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>電腦螢幕 - 今日工作指揮中心</title>
+  <title>線上陪讀會議 - Microsoft Teams 風格</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -15,444 +15,577 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      min-height: 100vh;
-      font-family: 'Noto Sans TC', sans-serif;
-      color: #4a3b35;
-      /* 預設柔美櫻花漸層桌布，可隨時透過右上角按鈕替換成自訂圖片 */
-      background-color: #f6e6e8;
-      background-image: linear-gradient(135deg, #fce8ec 0%, #f5dce0 48%, #ebd3db 100%);
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      display: flex;
-      flex-direction: column;
-      padding: 18px 22px 24px;
-      overflow-x: hidden;
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #121212;
+      color: #f3f2f1;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
     }
 
-    /* 頂部電腦工作列 */
-    .top-bar {
+    /* 主容器：左右雙欄 Teams 會議室布局 */
+    .teams-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      width: 100vw;
+      height: 100vh;
+      background: #141414;
+    }
+
+    @media (max-width: 900px) {
+      html, body {
+        overflow-y: auto;
+      }
+      .teams-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100vh;
+      }
+    }
+
+    /* ==========================================
+       左側：視訊通話主舞台
+       ========================================== */
+    .video-stage-area {
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px 16px;
+      background: #141414;
+      height: 100vh;
+      min-height: 520px;
+    }
+
+    /* 頂部會議資訊列 */
+    .meeting-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: rgba(255, 250, 247, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
-      border-radius: 999px;
-      padding: 8px 16px;
-      box-shadow: 0 8px 24px rgba(92, 67, 60, 0.12);
-      margin-bottom: 18px;
+      padding: 4px 6px 12px;
+      gap: 10px;
     }
 
-    .top-left, .top-right {
+    .meeting-title-group {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+    }
+
+    .teams-badge {
+      background: #5b5fc7;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .meeting-motto {
+      font-size: 14px;
+      font-weight: 500;
+      color: #e1dfdd;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 4px 10px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .meeting-motto:hover {
+      background: #292929;
+    }
+
+    .header-status-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .coin-chip {
+      background: #29261e;
+      border: 1px solid #594b28;
+      color: #ffd97d;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      transition: transform 0.2s;
+    }
+
+    .coin-chip.bump {
+      transform: scale(1.16);
+    }
+
+    /* 視訊畫面大框框 */
+    .video-frame {
+      position: relative;
+      flex: 1;
+      background: #201f1f;
+      border: 1.5px solid #333232;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.25s ease;
+    }
+
+    .video-frame:hover {
+      border-color: #5b5fc7;
+    }
+
+    .video-frame img.feed-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 尚未放照片時的預設視訊畫面 */
+    .video-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #a19f9d;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .avatar-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #464775, #5b5fc7);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(91, 95, 199, 0.35);
+    }
+
+    .video-hover-hint {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(20, 20, 20, 0.78);
+      backdrop-filter: blur(8px);
+      color: #f3f2f1;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .video-frame:hover .video-hover-hint {
+      opacity: 1;
+    }
+
+    /* 左上角：通話倒數計時器（番茄鐘） */
+    .call-timer-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(24, 24, 24, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #8a8886;
+    }
+
+    .call-timer-pill.running .rec-dot {
+      background: #e74856;
+      box-shadow: 0 0 8px #e74856;
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .call-countdown-text {
+      font-family: 'Orbitron', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.05em;
+    }
+
+    .call-timer-label {
+      font-size: 11px;
+      color: #c8c6c4;
+    }
+
+    /* 左下角：參與者名牌 */
+    .participant-nametag {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(20, 20, 20, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    /* 底部 Teams 通話控制列 */
+    .call-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding-top: 14px;
       flex-wrap: wrap;
     }
 
-    .back-btn {
-      background: #e89cae;
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 999px;
+    .ctrl-btn {
+      background: #292929;
+      border: 1px solid #3b3a39;
+      color: #f3f2f1;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-family: 'Noto Sans TC', sans-serif;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 500;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 3px 10px rgba(232, 156, 174, 0.4);
-      transition: transform 0.15s ease, background 0.2s ease;
+      transition: background 0.2s, border-color 0.2s;
     }
 
-    .back-btn:hover {
-      background: #d98297;
+    .ctrl-btn:hover {
+      background: #383838;
+      border-color: #525252;
+    }
+
+    .ctrl-btn.active-purple {
+      background: #464775;
+      border-color: #6264a7;
+      color: #fff;
+    }
+
+    .ctrl-btn.muted-state {
+      background: #242424;
+      color: #a19f9d;
+    }
+
+    /* 紅色掛斷按鈕（回到主辦公桌） */
+    .hangup-btn {
+      background: #c4314b;
+      border: none;
+      color: #ffffff;
+      height: 42px;
+      padding: 0 22px;
+      border-radius: 10px;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(196, 49, 75, 0.45);
+      transition: background 0.2s, transform 0.15s;
+      margin-left: 6px;
+    }
+
+    .hangup-btn:hover {
+      background: #a8243b;
       transform: translateY(-1px);
     }
 
-    .coin-pill {
-      background: #fff4d6;
-      border: 1.5px solid #f0d28c;
-      color: #8f6318;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
+    /* ==========================================
+       右側：Teams 側邊工作欄（待辦事項 ＋ 定時提醒）
+       ========================================== */
+    .teams-sidebar {
+      background: #1f1f1f;
+      border-left: 1px solid #2e2e2e;
       display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: transform 0.2s ease;
+      flex-direction: column;
+      height: 100vh;
+      padding: 16px;
+      gap: 14px;
+      overflow-y: auto;
     }
 
-    .coin-pill.bump {
-      transform: scale(1.16);
-    }
-
-    /* 可點擊編輯的今日看板標題 */
-    .motto-box {
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px dashed #d9b8b0;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 13px;
-      color: #6b524a;
-      cursor: pointer;
-      max-width: 340px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .motto-box:hover {
-      background: rgba(255, 255, 255, 0.9);
-    }
-
-    .tool-btn {
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid #ead4ce;
-      color: #5c433c;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .tool-btn:hover {
-      background: #fff;
-    }
-
-    .mini-clock {
-      font-family: 'Orbitron', monospace;
-      font-size: 15px;
-      font-weight: 700;
-      color: #5c433c;
-      padding: 0 6px;
-    }
-
-    /* 主雙欄工作區 */
-    .desktop-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 18px;
-      flex: 1;
-      max-width: 1360px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 860px) {
-      .desktop-grid {
-        grid-template-columns: 1fr;
+    @media (max-width: 900px) {
+      .teams-sidebar {
+        height: auto;
+        border-left: none;
+        border-top: 1px solid #2e2e2e;
       }
     }
 
-    .right-column {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* 半透明玻璃視窗卡片 */
-    .glass-window {
-      background: rgba(255, 251, 249, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(92, 67, 60, 0.12);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .window-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(226, 200, 194, 0.55);
-    }
-
-    .window-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: #5c433c;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .window-sub {
-      font-size: 12px;
-      color: #8c756c;
-    }
-
-    /* ① 今日待辦輸入列 */
-    .todo-input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .todo-input {
-      flex: 1;
-      min-width: 180px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #ebd5cf;
-      background: rgba(255, 255, 255, 0.9);
-      font-family: 'Noto Sans TC', sans-serif;
-      font-size: 14px;
-      color: #4a3b35;
-      outline: none;
-    }
-
-    .todo-input:focus {
-      border-color: #e89cae;
-    }
-
-    .tag-select {
-      padding: 0 10px;
-      height: 40px;
-      border-radius: 12px;
-      border: 1.5px solid #ebd5cf;
-      background: rgba(255, 255, 255, 0.9);
-      font-family: 'Noto Sans TC', sans-serif;
-      font-size: 13px;
-      color: #5c433c;
-      cursor: pointer;
-      outline: none;
-    }
-
-    .add-btn {
-      background: #e89cae;
-      color: #fff;
-      border: none;
-      padding: 0 18px;
-      height: 40px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .add-btn:hover {
-      background: #d98297;
-    }
-
-    .todo-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 440px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .todo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid #f0dfd9;
-      padding: 10px 14px;
+    .side-panel-card {
+      background: #262626;
+      border: 1px solid #333333;
       border-radius: 14px;
-      transition: all 0.2s ease;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
     }
 
-    .todo-item.done {
-      opacity: 0.6;
-      background: rgba(245, 236, 233, 0.65);
+    .side-panel-card.todos-card {
+      flex: 1.3;
+      min-height: 260px;
     }
 
-    .todo-left {
+    .side-panel-card.reminders-card {
+      flex: 0.9;
+      min-height: 210px;
+    }
+
+    .panel-header {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex: 1;
-      cursor: pointer;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #363636;
     }
 
-    .todo-checkbox {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      border: 2px solid #e89cae;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      color: #fff;
-      flex-shrink: 0;
-      background: #fff;
-    }
-
-    .todo-item.done .todo-checkbox {
-      background: #e89cae;
-    }
-
-    .todo-tag {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .tag-urgent { background: #ffe2e6; color: #c94a63; }
-    .tag-work { background: #e6effa; color: #436fa3; }
-    .tag-life { background: #e8f5e9; color: #3d7a47; }
-
-    .todo-text {
+    .panel-title {
       font-size: 14px;
-      color: #4a3b35;
-      word-break: break-word;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .todo-item.done .todo-text {
-      text-decoration: line-through;
-      color: #9c867e;
+    .panel-sub {
+      font-size: 12px;
+      color: #a19f9d;
+      font-weight: 400;
     }
 
-    .del-btn {
-      background: none;
-      border: none;
-      color: #bca69e;
-      font-size: 15px;
+    .mini-ghost-btn {
+      background: #323232;
+      border: 1px solid #424242;
+      color: #d2d0ce;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
       cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 8px;
     }
 
-    .del-btn:hover {
-      background: #fbe8ec;
-      color: #d45d79;
+    .mini-ghost-btn:hover {
+      background: #3d3d3d;
+      color: #fff;
     }
 
-    /* ② 專注番茄鐘 */
-    .pomo-display {
-      text-align: center;
-      padding: 8px 0 12px;
-    }
-
-    .pomo-timer {
-      font-family: 'Orbitron', monospace;
-      font-size: 42px;
-      font-weight: 800;
-      color: #5c433c;
-      letter-spacing: 0.05em;
+    /* 深色系輸入列 */
+    .dark-input-row {
+      display: flex;
+      gap: 6px;
       margin-bottom: 10px;
     }
 
-    .pomo-presets {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .preset-chip {
-      background: #f5e6e1;
-      border: 1px solid #e6cfc8;
-      color: #6b524a;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .preset-chip.active {
-      background: #e89cae;
-      color: #fff;
-      border-color: #e89cae;
-      font-weight: 700;
-    }
-
-    .pomo-controls {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    /* ③ 今日重點提醒 */
-    .reminder-input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .time-input {
-      padding: 8px 10px;
-      border-radius: 12px;
-      border: 1.5px solid #ebd5cf;
-      background: rgba(255, 255, 255, 0.9);
+    .dark-select,
+    .dark-input,
+    .dark-time {
+      background: #1a1a1a;
+      border: 1px solid #3d3d3d;
+      color: #f3f2f1;
+      border-radius: 8px;
       font-family: 'Noto Sans TC', sans-serif;
       font-size: 13px;
-      color: #4a3b35;
+      padding: 8px 10px;
       outline: none;
     }
 
-    .reminder-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 210px;
-      overflow-y: auto;
+    .dark-input {
+      flex: 1;
+      min-width: 0;
     }
 
-    .reminder-item {
+    .dark-input:focus,
+    .dark-select:focus,
+    .dark-time:focus {
+      border-color: #6264a7;
+    }
+
+    .dark-time::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+
+    .teams-add-btn {
+      background: #5b5fc7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .teams-add-btn:hover {
+      background: #4f52b2;
+    }
+
+    /* 清單區域 */
+    .scroll-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 2px;
+    }
+
+    .dark-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid #f0dfd9;
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 13px;
+      gap: 8px;
+      background: #1f1f1f;
+      border: 1px solid #323232;
+      padding: 9px 11px;
+      border-radius: 10px;
+      transition: background 0.15s;
     }
 
-    .reminder-item.triggered {
-      opacity: 0.55;
-      background: #f3eae7;
+    .dark-item:hover {
+      background: #2b2b2b;
     }
 
-    .rem-time-badge {
-      font-family: 'Orbitron', monospace;
+    .dark-item.done {
+      opacity: 0.52;
+    }
+
+    .todo-click-area {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .dark-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #6264a7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .dark-item.done .dark-checkbox {
+      background: #5b5fc7;
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
       font-weight: 700;
-      font-size: 12px;
-      background: #fce4ea;
-      color: #c25972;
-      padding: 3px 8px;
-      border-radius: 8px;
-      margin-right: 8px;
+      flex-shrink: 0;
     }
 
-    /* 浮動代幣獲得提示 */
+    .tag-urgent { background: rgba(231, 72, 86, 0.2); color: #ff8a95; }
+    .tag-work { background: rgba(91, 95, 199, 0.25); color: #a6a9f5; }
+    .tag-life { background: rgba(76, 175, 80, 0.2); color: #8be08e; }
+
+    .item-text {
+      font-size: 13px;
+      color: #f3f2f1;
+      word-break: break-word;
+    }
+
+    .dark-item.done .item-text {
+      text-decoration: line-through;
+      color: #8a8886;
+    }
+
+    .rem-badge {
+      font-family: 'Orbitron', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(91, 95, 199, 0.25);
+      color: #b4b7ff;
+      padding: 3px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+
+    .dark-del-btn {
+      background: none;
+      border: none;
+      color: #797775;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .dark-del-btn:hover {
+      background: rgba(231, 72, 86, 0.2);
+      color: #ff8a95;
+    }
+
+    .empty-text {
+      text-align: center;
+      color: #797775;
+      font-size: 12px;
+      padding: 22px 0;
+    }
+
+    /* 提示浮動條 */
     .toast-banner {
       position: fixed;
-      bottom: 24px;
+      top: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(58, 45, 42, 0.92);
-      color: #fff8f5;
-      padding: 10px 20px;
+      transform: translateX(-50%) translateY(-16px);
+      background: #292929;
+      border: 1px solid #5b5fc7;
+      color: #ffffff;
+      padding: 9px 18px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 500;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s ease;
@@ -463,102 +596,112 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-
-    .empty-hint {
-      text-align: center;
-      color: #9e8880;
-      font-size: 13px;
-      padding: 20px 0;
-    }
   </style>
 </head>
 <body>
 
-  <!-- 頂部電腦工作列 -->
-  <header class="top-bar">
-    <div class="top-left">
-      <button class="back-btn" onclick="window.location.href='./index.html'">🔙 回到辦公桌</button>
-      <div class="coin-pill" id="coinPill">🪙 <span id="coinBalance">0</span></div>
-      <div class="motto-box" id="mottoBox" title="點擊修改今日目標備忘" onclick="editMotto()">✨ 點擊寫下今日工作小目標...</div>
-    </div>
-    <div class="top-right">
-      <button class="tool-btn" onclick="requestDesktopNotify()">🔔 開啟桌面提醒權限</button>
-      <button class="tool-btn" onclick="triggerWallpaperUpload()">🖼️ 換電腦桌布</button>
-      <button class="tool-btn" onclick="resetWallpaper()">↺ 預設桌布</button>
-      <span class="mini-clock" id="topClock">00:00</span>
-    </div>
-  </header>
-
-  <input type="file" id="wallpaperInput" accept="image/*" style="display: none;" onchange="handleWallpaperFile(event)" />
-
-  <!-- 主工作區雙欄 -->
-  <main class="desktop-grid">
-    <!-- 左側：今日待辦清單 -->
-    <section class="glass-window">
-      <div class="window-header">
-        <div class="window-title">📋 今日待辦清單 <span class="window-sub" id="todoProgress">(0/0)</span></div>
-        <button class="tool-btn" onclick="clearCompletedTodos()">清除已完成</button>
+  <div class="teams-layout">
+    <!-- 左側：視訊通話主畫面 -->
+    <section class="video-stage-area">
+      <div class="meeting-header">
+        <div class="meeting-title-group">
+          <span class="teams-badge">Teams 陪讀中</span>
+          <div class="meeting-motto" id="mottoBox" title="點擊修改今日會議主題" onclick="editMotto()">
+            今日工作專注連線中（點擊可編輯主題）
+          </div>
+        </div>
+        <div class="header-status-right">
+          <div class="coin-chip" id="coinChip">🪙 <span id="coinBalance">0</span></div>
+        </div>
       </div>
 
-      <div class="todo-input-row">
-        <select class="tag-select" id="todoTagSelect">
-          <option value="urgent">🔴 急件</option>
-          <option value="work" selected>💼 工作</option>
-          <option value="life">🌿 日常</option>
-        </select>
-        <input type="text" class="todo-input" id="todoInput" placeholder="輸入待辦事項，按 Enter 新增..." onkeydown="if(event.key==='Enter') addTodo()" />
-        <button class="add-btn" onclick="addTodo()">新增</button>
+      <!-- 視訊畫面框（點擊可自行上傳/更換照片） -->
+      <div class="video-frame" id="videoFrame" onclick="triggerVideoPhotoUpload()">
+        <!-- 左上角：倒數通話時間（番茄鐘） -->
+        <div class="call-timer-pill" id="callTimerPill" onclick="event.stopPropagation(); togglePomo();" title="點擊開始或暫停倒數計時">
+          <span class="rec-dot"></span>
+          <span class="call-countdown-text" id="pomoTimer">25:00</span>
+          <span class="call-timer-label" id="pomoStateLabel">點擊開始</span>
+        </div>
+
+        <span class="video-hover-hint">📷 點擊更換視訊畫面照片</span>
+
+        <!-- 預設畫面（上傳照片後會自動替換成圖片） -->
+        <div class="video-placeholder" id="videoPlaceholder">
+          <div class="avatar-circle">祈安</div>
+          <div style="font-size: 14px; color: #d2d0ce;">點擊此處放上你的專屬視訊畫面照片</div>
+          <div style="font-size: 12px; color: #8a8886;">上傳後會自動保存在瀏覽器中</div>
+        </div>
+
+        <!-- 左下角名牌 -->
+        <div class="participant-nametag">
+          <span>🎙️</span>
+          <span>言祈安（陪讀連線中）</span>
+        </div>
       </div>
 
-      <div class="todo-list" id="todoList"></div>
+      <input type="file" id="videoPhotoInput" accept="image/*" style="display: none;" onchange="handleVideoPhotoFile(event)" />
+
+      <!-- 底部模擬視訊通話按鈕列 -->
+      <div class="call-controls-bar">
+        <button class="ctrl-btn" id="micBtn" onclick="toggleDecorBtn(this, '🎙️ 麥克風已開', '🔇 靜音中')">🎙️ 麥克風已開</button>
+        <button class="ctrl-btn" onclick="triggerVideoPhotoUpload()">📷 更換畫面</button>
+        <button class="ctrl-btn active-purple" id="durationCycleBtn" onclick="cyclePomoDuration()">⏱️ 時長：25分</button>
+        <button class="ctrl-btn" onclick="resetPomo()">↺ 重設倒數</button>
+        <button class="ctrl-btn" onclick="requestDesktopNotify()">🔔 桌面通知</button>
+
+        <!-- 紅色掛斷按鈕：直接回到主辦公桌 index.html -->
+        <button class="hangup-btn" onclick="hangUpAndReturn()">
+          <span>📞</span>
+          <span>掛斷</span>
+        </button>
+      </div>
     </section>
 
-    <!-- 右側：番茄鐘 ＋ 今日重點提醒 -->
-    <div class="right-column">
-      <!-- 專注番茄鐘 -->
-      <section class="glass-window">
-        <div class="window-header">
-          <div class="window-title">⏱️ 專注番茄鐘</div>
-          <span class="window-sub">完成一輪 +20 🪙</span>
+    <!-- 右側：Teams 側邊工作欄（待辦事項 ＋ 定時提醒） -->
+    <aside class="teams-sidebar">
+      <!-- 今日待辦事項 -->
+      <div class="side-panel-card todos-card">
+        <div class="panel-header">
+          <div class="panel-title">📋 待辦事項 <span class="panel-sub" id="todoProgress">(0/0)</span></div>
+          <button class="mini-ghost-btn" onclick="clearCompletedTodos()">清除已完成</button>
         </div>
 
-        <div class="pomo-display">
-          <div class="pomo-timer" id="pomoTimer">25:00</div>
-          <div class="pomo-presets">
-            <button class="preset-chip active" onclick="setPomoMinutes(25, this)">25 分鐘</button>
-            <button class="preset-chip" onclick="setPomoMinutes(45, this)">45 分鐘</button>
-            <button class="preset-chip" onclick="setPomoMinutes(10, this)">10 分鐘衝刺</button>
-          </div>
-          <div class="pomo-controls">
-            <button class="add-btn" id="pomoStartBtn" onclick="togglePomo()">開始專注</button>
-            <button class="tool-btn" style="height: 40px; padding: 0 16px;" onclick="resetPomo()">重設</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 今日重點提醒 -->
-      <section class="glass-window">
-        <div class="window-header">
-          <div class="window-title">⏰ 今日定時提醒</div>
-          <span class="window-sub">時間到自動跳出通知</span>
+        <div class="dark-input-row">
+          <select class="dark-select" id="todoTagSelect">
+            <option value="urgent">🔴 急件</option>
+            <option value="work" selected>💼 工作</option>
+            <option value="life">🌿 日常</option>
+          </select>
+          <input type="text" class="dark-input" id="todoInput" placeholder="新增待辦，按 Enter..." onkeydown="if(event.key==='Enter') addTodo()" />
+          <button class="teams-add-btn" onclick="addTodo()">新增</button>
         </div>
 
-        <div class="reminder-input-row">
-          <input type="time" class="time-input" id="remTimeInput" />
-          <input type="text" class="todo-input" id="remTextInput" placeholder="提醒內容（例：確認報價單）" onkeydown="if(event.key==='Enter') addReminder()" />
-          <button class="add-btn" onclick="addReminder()">設定</button>
+        <div class="scroll-list" id="todoList"></div>
+      </div>
+
+      <!-- 定時提醒事項 -->
+      <div class="side-panel-card reminders-card">
+        <div class="panel-header">
+          <div class="panel-title">⏰ 提醒事項 <span class="panel-sub">時間到自動響鈴</span></div>
         </div>
 
-        <div class="reminder-list" id="reminderList"></div>
-      </section>
-    </div>
-  </main>
+        <div class="dark-input-row">
+          <input type="time" class="dark-time" id="remTimeInput" />
+          <input type="text" class="dark-input" id="remTextInput" placeholder="提醒內容..." onkeydown="if(event.key==='Enter') addReminder()" />
+          <button class="teams-add-btn" onclick="addReminder()">設定</button>
+        </div>
+
+        <div class="scroll-list" id="reminderList"></div>
+      </div>
+    </aside>
+  </div>
 
   <div class="toast-banner" id="toastBanner">提示訊息</div>
 
   <script>
     // ==========================================
-    // 1. 共用資料儲存鍵值（與 index.html / 未來模組互通）
+    // 1. 共用資料儲存鍵值（與 index.html 同步）
     // ==========================================
     const STORAGE_KEYS = {
       COINS: 'yuxi_desk_coins',
@@ -583,14 +726,166 @@
       coins += amount;
       localStorage.setItem(STORAGE_KEYS.COINS, String(coins));
       document.getElementById('coinBalance').textContent = coins;
-      const pill = document.getElementById('coinPill');
-      pill.classList.add('bump');
-      setTimeout(() => pill.classList.remove('bump'), 250);
+      const chip = document.getElementById('coinChip');
+      chip.classList.add('bump');
+      setTimeout(() => chip.classList.remove('bump'), 250);
       showToast(`🪙 獲得 +${amount} 枚代幣！（${reason}）`);
     }
 
+    // 掛斷電話回到主辦公桌
+    function hangUpAndReturn() {
+      window.location.href = './index.html';
+    }
+
+    // 裝飾性麥克風切換按鈕
+    function toggleDecorBtn(btn, onText, offText) {
+      const isMuted = btn.classList.toggle('muted-state');
+      btn.textContent = isMuted ? offText : onText;
+    }
+
     // ==========================================
-    // 2. 今日待辦清單邏輯
+    // 2. 視訊畫面照片上傳與 IndexedDB 保存
+    // ==========================================
+    const DB_NAME = 'YuxiDeskDB';
+    const STORE_NAME = 'images';
+
+    function openImageDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveVideoPhotoDB(dataUrl) {
+      const db = await openImageDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(dataUrl, 'teams_video_photo');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getVideoPhotoDB() {
+      const db = await openImageDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('teams_video_photo');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function triggerVideoPhotoUpload() {
+      const input = document.getElementById('videoPhotoInput');
+      input.value = '';
+      input.click();
+    }
+
+    function renderVideoPhoto(dataUrl) {
+      const frame = document.getElementById('videoFrame');
+      const placeholder = document.getElementById('videoPlaceholder');
+      if (placeholder) placeholder.style.display = 'none';
+
+      let img = frame.querySelector('img.feed-photo');
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'feed-photo';
+        img.alt = '視訊畫面';
+        frame.insertBefore(img, frame.firstChild);
+      }
+      img.src = dataUrl;
+    }
+
+    function handleVideoPhotoFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        renderVideoPhoto(dataUrl);
+        await saveVideoPhotoDB(dataUrl);
+        showToast('📷 已更新視訊通話畫面');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==========================================
+    // 3. 通話倒數計時器（番茄鐘）
+    // ==========================================
+    const POMO_PRESETS = [25, 45, 10];
+    let presetIdx = 0;
+    let pomoTotalSeconds = 25 * 60;
+    let pomoRemaining = pomoTotalSeconds;
+    let pomoInterval = null;
+
+    function updatePomoDisplay() {
+      const mins = String(Math.floor(pomoRemaining / 60)).padStart(2, '0');
+      const secs = String(pomoRemaining % 60).padStart(2, '0');
+      document.getElementById('pomoTimer').textContent = `${mins}:${secs}`;
+    }
+
+    function cyclePomoDuration() {
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        document.getElementById('callTimerPill').classList.remove('running');
+        document.getElementById('pomoStateLabel').textContent = '點擊開始';
+      }
+      presetIdx = (presetIdx + 1) % POMO_PRESETS.length;
+      const mins = POMO_PRESETS[presetIdx];
+      pomoTotalSeconds = mins * 60;
+      pomoRemaining = pomoTotalSeconds;
+      document.getElementById('durationCycleBtn').textContent = `⏱️ 時長：${mins}分`;
+      updatePomoDisplay();
+    }
+
+    function togglePomo() {
+      const pill = document.getElementById('callTimerPill');
+      const label = document.getElementById('pomoStateLabel');
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        pill.classList.remove('running');
+        label.textContent = '已暫停';
+      } else {
+        pill.classList.add('running');
+        label.textContent = '專注倒數中';
+        pomoInterval = setInterval(() => {
+          pomoRemaining--;
+          updatePomoDisplay();
+          if (pomoRemaining <= 0) {
+            clearInterval(pomoInterval);
+            pomoInterval = null;
+            pill.classList.remove('running');
+            label.textContent = '點擊開始';
+            pomoRemaining = pomoTotalSeconds;
+            updatePomoDisplay();
+            addCoins(20, '完成陪讀專注時段');
+            sendSystemNotification('⏱️ 專注倒數結束！', '辛苦了，已發放 +20 枚代幣！');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetPomo() {
+      clearInterval(pomoInterval);
+      pomoInterval = null;
+      document.getElementById('callTimerPill').classList.remove('running');
+      document.getElementById('pomoStateLabel').textContent = '點擊開始';
+      pomoRemaining = pomoTotalSeconds;
+      updatePomoDisplay();
+    }
+
+    // ==========================================
+    // 4. 待辦事項邏輯
     // ==========================================
     function saveTodos() {
       localStorage.setItem(STORAGE_KEYS.TODOS, JSON.stringify(todos));
@@ -644,7 +939,7 @@
       document.getElementById('todoProgress').textContent = `(${doneCount}/${todos.length})`;
 
       if (todos.length === 0) {
-        listEl.innerHTML = `<div class="empty-hint">目前還沒有待辦事項，在上方輸入第一件任務吧 ✨</div>`;
+        listEl.innerHTML = `<div class="empty-text">目前還沒有待辦事項 ✨</div>`;
         return;
       }
 
@@ -657,78 +952,20 @@
       listEl.innerHTML = todos.map(item => {
         const badge = tagLabels[item.tag] || tagLabels.work;
         return `
-          <div class="todo-item ${item.done ? 'done' : ''}">
-            <div class="todo-left" onclick="toggleTodo(${item.id})">
-              <div class="todo-checkbox">${item.done ? '✓' : ''}</div>
-              <span class="todo-tag ${badge.cls}">${badge.text}</span>
-              <span class="todo-text">${escapeHtml(item.text)}</span>
+          <div class="dark-item ${item.done ? 'done' : ''}">
+            <div class="todo-click-area" onclick="toggleTodo(${item.id})">
+              <div class="dark-checkbox">${item.done ? '✓' : ''}</div>
+              <span class="tag-pill ${badge.cls}">${badge.text}</span>
+              <span class="item-text">${escapeHtml(item.text)}</span>
             </div>
-            <button class="del-btn" title="刪除" onclick="deleteTodo(${item.id})">✕</button>
+            <button class="dark-del-btn" title="刪除" onclick="deleteTodo(${item.id})">✕</button>
           </div>
         `;
       }).join('');
     }
 
     // ==========================================
-    // 3. 專注番茄鐘邏輯
-    // ==========================================
-    let pomoTotalSeconds = 25 * 60;
-    let pomoRemaining = pomoTotalSeconds;
-    let pomoInterval = null;
-
-    function updatePomoDisplay() {
-      const mins = String(Math.floor(pomoRemaining / 60)).padStart(2, '0');
-      const secs = String(pomoRemaining % 60).padStart(2, '0');
-      document.getElementById('pomoTimer').textContent = `${mins}:${secs}`;
-    }
-
-    function setPomoMinutes(mins, btnEl) {
-      if (pomoInterval) {
-        clearInterval(pomoInterval);
-        pomoInterval = null;
-        document.getElementById('pomoStartBtn').textContent = '開始專注';
-      }
-      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      pomoTotalSeconds = mins * 60;
-      pomoRemaining = pomoTotalSeconds;
-      updatePomoDisplay();
-    }
-
-    function togglePomo() {
-      const btn = document.getElementById('pomoStartBtn');
-      if (pomoInterval) {
-        clearInterval(pomoInterval);
-        pomoInterval = null;
-        btn.textContent = '繼續專注';
-      } else {
-        btn.textContent = '暫停';
-        pomoInterval = setInterval(() => {
-          pomoRemaining--;
-          updatePomoDisplay();
-          if (pomoRemaining <= 0) {
-            clearInterval(pomoInterval);
-            pomoInterval = null;
-            btn.textContent = '開始專注';
-            pomoRemaining = pomoTotalSeconds;
-            updatePomoDisplay();
-            addCoins(20, '專注番茄鐘達標');
-            sendSystemNotification('⏱️ 專注時間完成！', '辛苦了，已經幫你發放 +20 枚工作代幣！');
-          }
-        }, 1000);
-      }
-    }
-
-    function resetPomo() {
-      clearInterval(pomoInterval);
-      pomoInterval = null;
-      document.getElementById('pomoStartBtn').textContent = '開始專注';
-      pomoRemaining = pomoTotalSeconds;
-      updatePomoDisplay();
-    }
-
-    // ==========================================
-    // 4. 今日定時提醒與電腦系統通知
+    // 5. 提醒事項與電腦桌面通知
     // ==========================================
     function saveReminders() {
       localStorage.setItem(STORAGE_KEYS.REMINDERS, JSON.stringify(reminders));
@@ -739,7 +976,7 @@
       const timeVal = document.getElementById('remTimeInput').value;
       const textVal = document.getElementById('remTextInput').value.trim();
       if (!timeVal || !textVal) {
-        showToast('請先選擇時間並輸入提醒內容喔');
+        showToast('請先選擇時間並輸入提醒內容');
         return;
       }
 
@@ -764,17 +1001,17 @@
     function renderReminders() {
       const listEl = document.getElementById('reminderList');
       if (reminders.length === 0) {
-        listEl.innerHTML = `<div class="empty-hint">今天還沒有設定定時提醒</div>`;
+        listEl.innerHTML = `<div class="empty-text">尚未設定定時提醒</div>`;
         return;
       }
 
       listEl.innerHTML = reminders.map(r => `
-        <div class="reminder-item ${r.triggered ? 'triggered' : ''}">
+        <div class="dark-item ${r.triggered ? 'done' : ''}">
           <div>
-            <span class="rem-time-badge">${r.time}</span>
-            <span>${escapeHtml(r.text)}</span>
+            <span class="rem-badge">${r.time}</span>
+            <span class="item-text">${escapeHtml(r.text)}</span>
           </div>
-          <button class="del-btn" onclick="deleteReminder(${r.id})">✕</button>
+          <button class="dark-del-btn" onclick="deleteReminder(${r.id})">✕</button>
         </div>
       `).join('');
     }
@@ -788,7 +1025,7 @@
         if (perm === 'granted') {
           showToast('🔔 已開啟電腦桌面通知權限！');
         } else {
-          showToast('通知權限未開啟，將改以網頁內提示音提醒');
+          showToast('通知權限未開啟，將改以網頁提示音提醒');
         }
       });
     }
@@ -801,7 +1038,6 @@
       }
     }
 
-    // 柔和提示音效（免外部音檔）
     function playSoftChime() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -819,106 +1055,30 @@
       } catch (e) {}
     }
 
-    function checkClockAndReminders() {
+    function checkRemindersLoop() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const currentHM = `${hh}:${mm}`;
-      document.getElementById('topClock').textContent = currentHM;
 
       let updated = false;
       reminders.forEach(r => {
         if (!r.triggered && r.time === currentHM) {
           r.triggered = true;
           updated = true;
-          sendSystemNotification('⏰ 桌面行程提醒', r.text);
+          sendSystemNotification('⏰ 會議室行程提醒', r.text);
         }
       });
       if (updated) saveReminders();
     }
 
-    // ==========================================
-    // 5. 自訂螢幕桌布（IndexedDB 大容量儲存）& 目標備忘
-    // ==========================================
-    const DB_NAME = 'YuxiDeskDB';
-    const STORE_NAME = 'images';
-
-    function openImageDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function saveWallpaperDB(dataUrl) {
-      const db = await openImageDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(dataUrl, 'custom_monitor_wallpaper');
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function getWallpaperDB() {
-      const db = await openImageDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get('custom_monitor_wallpaper');
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function deleteWallpaperDB() {
-      const db = await openImageDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete('custom_monitor_wallpaper');
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    function triggerWallpaperUpload() {
-      const input = document.getElementById('wallpaperInput');
-      input.value = '';
-      input.click();
-    }
-
-    function handleWallpaperFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const dataUrl = e.target.result;
-        document.body.style.backgroundImage = `url('${dataUrl}')`;
-        await saveWallpaperDB(dataUrl);
-        showToast('🖼️ 已更換電腦螢幕桌布！');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function resetWallpaper() {
-      await deleteWallpaperDB();
-      document.body.style.backgroundImage = 'linear-gradient(135deg, #fce8ec 0%, #f5dce0 48%, #ebd3db 100%)';
-      showToast('已恢復預設櫻花漸層桌布');
-    }
-
     function editMotto() {
       const current = localStorage.getItem(STORAGE_KEYS.MOTTO) || '';
-      const next = prompt('輸入今天的工作小目標或備忘一句話：', current);
+      const next = prompt('輸入今天的會議/工作主題：', current);
       if (next !== null) {
         const clean = next.trim();
         localStorage.setItem(STORAGE_KEYS.MOTTO, clean);
-        document.getElementById('mottoBox').textContent = clean ? `✨ ${clean}` : '✨ 點擊寫下今日工作小目標...';
+        document.getElementById('mottoBox').textContent = clean || '今日工作專注連線中（點擊可編輯主題）';
       }
     }
 
@@ -933,16 +1093,16 @@
       document.getElementById('coinBalance').textContent = coins;
       const savedMotto = localStorage.getItem(STORAGE_KEYS.MOTTO);
       if (savedMotto) {
-        document.getElementById('mottoBox').textContent = `✨ ${savedMotto}`;
+        document.getElementById('mottoBox').textContent = savedMotto;
       }
-      const savedWp = await getWallpaperDB();
-      if (savedWp) {
-        document.body.style.backgroundImage = `url('${savedWp}')`;
+      const savedPhoto = await getVideoPhotoDB();
+      if (savedPhoto) {
+        renderVideoPhoto(savedPhoto);
       }
       renderTodos();
       renderReminders();
-      checkClockAndReminders();
-      setInterval(checkClockAndReminders, 1000);
+      checkRemindersLoop();
+      setInterval(checkRemindersLoop, 1000);
     });
   </script>
 </body>
