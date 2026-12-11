@@ -841,7 +841,8 @@
     }
 
     // 6. 初始化載入與手機視角置中
-    window.addEventListener('load', () => {
+      window.addEventListener('load', () => {
+      document.getElementById('coinCount').textContent = localStorage.getItem('yuxi_desk_coins') || '0';
       loadSavedAssets();
       const vp = document.getElementById('viewport');
       if (vp.scrollWidth > vp.clientWidth) {
