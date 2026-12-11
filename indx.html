@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>我的專屬辦公桌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #1f1a18;
+      font-family: 'Noto Sans TC', sans-serif;
+      overflow: hidden;
+    }
+
+    /* 外層捲動容器：電腦自動置中全螢幕，手機直立時可左右滑動瀏覽整張桌面 */
+    .viewport-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    /* 鎖定 16:9 比例舞台，確保所有座標在任何裝置都精準咬住底圖 */
+    .desk-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      height: 100vh;
+      width: auto;
+      max-width: none;
+      flex-shrink: 0;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      transition: filter 0.5s ease;
+    }
+
+    /* 寬螢幕電腦自動撐滿寬度並垂直置中 */
+    @media (min-aspect-ratio: 16/9) {
+      .desk-stage {
+        width: 100vw;
+        height: auto;
+      }
+      .viewport-wrapper {
+        overflow-y: auto;
+      }
+    }
+
+    /* 深夜/加班暖光護眼濾鏡 */
+    .desk-stage.warm-mode {
+      filter: brightness(0.82) sepia(0.18) saturate(1.1);
+    }
+
+    .desk-bg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* 通用互動熱區 */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .hotspot:hover {
+      background-color: rgba(255, 245, 238, 0.14);
+      box-shadow: 0 0 18px rgba(255, 224, 230, 0.45);
+    }
+
+    /* 懸浮小標籤提示 */
+    .hotspot::after {
+      content: attr(data-label);
+      position: absolute;
+      bottom: 104%;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: rgba(58, 45, 42, 0.88);
+      color: #fff8f5;
+      font-size: clamp(11px, 0.85vw, 14px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .hotspot:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ① 小熊數位鬧鐘即時時間疊層 */
+    .bear-clock-display {
+      position: absolute;
+      left: 21.7%;
+      top: 57.1%;
+      width: 5.9%;
+      height: 5.6%;
+      background: #f5e2cf;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-5.5deg) skewX(2deg);
+      box-shadow: inset 0 1px 4px rgba(160, 120, 90, 0.25);
+      pointer-events: none;
+    }
+
+    .bear-clock-text {
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: clamp(10px, 1.15vw, 22px);
+      color: #ffffff;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(180, 140, 110, 0.6);
+      letter-spacing: 0.04em;
+    }
+
+    /* ② 右下角 iPhone 鎖屏即時時間疊層 */
+    .phone-clock-overlay {
+      position: absolute;
+      left: 66.2%;
+      top: 78.6%;
+      width: 5.6%;
+      height: 3.2%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-28deg) skewX(24deg);
+      pointer-events: none;
+    }
+
+    .phone-clock-time {
+      font-family: 'Noto Sans TC', sans-serif;
+      font-weight: 700;
+      font-size: clamp(8px, 0.85vw, 16px);
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(40, 30, 50, 0.7);
+      line-height: 1;
+    }
+
+    /* ③ 右側桌曆動態月份與日期 */
+    .calendar-date-badge {
+      position: absolute;
+      left: 77.5%;
+      top: 39.2%;
+      width: 5.2%;
+      height: 6.2%;
+      background: #f9efe6;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding-left: 0.4%;
+      transform: rotate(3.5deg);
+      pointer-events: none;
+    }
+
+    .cal-day-num {
+      font-weight: 700;
+      font-size: clamp(10px, 1.1vw, 20px);
+      color: #4a3b35;
+      line-height: 1.05;
+    }
+
+    .cal-month-name {
+      font-size: clamp(7px, 0.58vw, 11px);
+      color: #7d685f;
+      line-height: 1.1;
+    }
+
+    /* ④ 各大功能互動區位置 */
+    /* AOC 大螢幕 */
+    .spot-monitor {
+      left: 28.9%;
+      top: 3.1%;
+      width: 42.1%;
+      height: 43.2%;
+      border-radius: 6px;
+    }
+
+    /* 右側桌曆 */
+    .spot-calendar {
+      left: 76.5%;
+      top: 36.8%;
+      width: 14.8%;
+      height: 29.0%;
+    }
+
+    /* 右下角手機 */
+    .spot-phone {
+      left: 62.6%;
+      top: 76.2%;
+      width: 13.8%;
+      height: 18.8%;
+    }
+
+    /* 右上角拍立得左 */
+    .spot-polaroid-left {
+      left: 78.0%;
+      top: 10.2%;
+      width: 7.2%;
+      height: 12.2%;
+      transform: rotate(-6.5deg);
+    }
+
+    /* 右上角拍立得右 */
+    .spot-polaroid-right {
+      left: 85.9%;
+      top: 13.4%;
+      width: 7.2%;
+      height: 12.2%;
+      transform: rotate(8.5deg);
+    }
+
+    /* 螢幕下方貓咪便利貼 */
+    .spot-notes {
+      left: 29.5%;
+      top: 47.2%;
+      width: 8.6%;
+      height: 7.5%;
+    }
+
+    /* Q 版公仔互動區 */
+    .spot-figure {
+      left: 42.5%;
+      top: 47.0%;
+      width: 7.5%;
+      height: 13.5%;
+    }
+
+    /* 復古小燈籠（切換護眼暖光） */
+    .spot-lantern {
+      left: 58.2%;
+      top: 49.5%;
+      width: 3.5%;
+      height: 11.0%;
+    }
+
+    /* 底部極簡提示條（可關閉） */
+    .status-pill {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(45, 36, 34, 0.82);
+      backdrop-filter: blur(8px);
+      color: #f7ebe6;
+      font-size: 12px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 224, 230, 0.25);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-pill button {
+      background: none;
+      border: none;
+      color: #ffb7c5;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* 暫存功能預告彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 20, 19, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fffaf7;
+      color: #4a3b35;
+      width: min(90vw, 380px);
+      padding: 24px;
+      border-radius: 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+      border: 1px solid #f2dcd6;
+      text-align: center;
+    }
+
+    .modal-card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: #5c433c;
+    }
+
+    .modal-card p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #7d685f;
+      margin-bottom: 18px;
+    }
+
+    .modal-close-btn {
+      background: #e89cae;
+      color: #fff;
+      border: none;
+      padding: 8px 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .modal-close-btn:hover {
+      background: #d98297;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="viewport-wrapper" id="viewport">
+    <div class="desk-stage" id="deskStage">
+      <!-- 底圖 -->
+      <img src="./desk-bg.png" alt="我的辦公桌" class="desk-bg" />
+
+      <!-- 即時時間：小熊鬧鐘 -->
+      <div class="bear-clock-display">
+        <span class="bear-clock-text" id="bearClock">00:00</span>
+      </div>
+
+      <!-- 即時時間：右下角手機 -->
+      <div class="phone-clock-overlay">
+        <span class="phone-clock-time" id="phoneClock">00:00</span>
+      </div>
+
+      <!-- 即時日期：右側桌曆 -->
+      <div class="calendar-date-badge">
+        <span class="cal-day-num" id="calDay">11</span>
+        <span class="cal-month-name" id="calMonth">December</span>
+      </div>
+
+      <!-- 互動熱區（先接好預告提示，下一步逐一裝入正式模組） -->
+      <div class="hotspot spot-monitor" data-label="💻 電腦螢幕（自訂桌布 / 今日待辦）" onclick="openPreview('電腦螢幕看板', '之後這裡會放你的自訂桌布、今日待辦清單與工作代幣計數器！')"></div>
+      <div class="hotspot spot-calendar" data-label="📅 互動月曆與提醒" onclick="openPreview('互動式月曆', '之後點這裡會展開完整月曆，支援新增行程與電腦桌面準時提醒！')"></div>
+      <div class="hotspot spot-phone" data-label="📱 手機聊天室" onclick="openPreview('專屬手機', '之後點這裡會滑出聊天視窗，可以直接用對話安排行程！')"></div>
+      <div class="hotspot spot-polaroid-left" data-label="🖼️ 拍立得相框（左）" onclick="openPreview('左側拍立得', '之後點這裡可以直接上傳替換你喜歡的照片！')"></div>
+      <div class="hotspot spot-polaroid-right" data-label="🖼️ 拍立得相框（右）" onclick="openPreview('右側拍立得', '之後點這裡可以直接上傳替換你喜歡的照片！')"></div>
+      <div class="hotspot spot-notes" data-label="📝 置頂急件便利貼" onclick="openPreview('貓咪便利貼', '之後會自動同步顯示你最急的 2 件待辦事項！')"></div>
+      <div class="hotspot spot-figure" data-label="✨ 桌上小公仔" onclick="openPreview('桌上小公仔', '之後點公仔會跳出專屬的陪伴小語彩蛋！')"></div>
+      <div class="hotspot spot-lantern" data-label="🏮 切換護眼暖光" onclick="toggleWarmLight()"></div>
+    </div>
+  </div>
+
+  <!-- 底部操作提示條 -->
+  <div class="status-pill" id="statusPill">
+    <span>🌸 辦公桌基礎舞台已就緒（滑鼠移到桌上物件可看熱區，點小燈籠可切換暖光）</span>
+    <button onclick="document.getElementById('statusPill').style.display='none'">知道了</button>
+  </div>
+
+  <!-- 預覽提示彈窗 -->
+  <div class="modal-backdrop" id="previewModal" onclick="closePreview(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 id="modalTitle">功能預留區</h3>
+      <p id="modalDesc">功能模組建置中。</p>
+      <button class="modal-close-btn" onclick="closePreview()">好喔</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. 同步更新小熊鬧鐘、手機鎖屏時間與桌曆日期
+    function updateDateTime() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const timeStr = `${hours}:${minutes}`;
+
+      document.getElementById('bearClock').textContent = timeStr;
+      document.getElementById('phoneClock').textContent = timeStr;
+
+      const day = String(now.getDate()).padStart(2, '0');
+      const months = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      document.getElementById('calDay').textContent = day;
+      document.getElementById('calMonth').textContent = months[now.getMonth()];
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // 2. 小燈籠切換護眼暖光
+    function toggleWarmLight() {
+      document.getElementById('deskStage').classList.toggle('warm-mode');
+    }
+
+    // 3. 預覽彈窗控制
+    function openPreview(title, desc) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      document.getElementById('previewModal').classList.add('active');
+    }
+
+    function closePreview() {
+      document.getElementById('previewModal').classList.remove('active');
+    }
+
+    // 4. 手機直立開啟時，自動將視角捲動到桌子正中央
+    window.addEventListener('load', () => {
+      const vp = document.getElementById('viewport');
+      if (vp.scrollWidth > vp.clientWidth) {
+        vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
+      }
+    });
+  </script>
+</body>
+</html>
