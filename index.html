@@ -73,6 +73,52 @@
       pointer-events: none;
     }
 
+    /* ★ 左上角空間導覽列（我的座位 / 會議室） */
+    .room-nav-bar {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(42, 32, 30, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 214, 224, 0.35);
+      border-radius: 999px;
+      padding: 6px 8px;
+      z-index: 70;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .room-nav-btn {
+      border: none;
+      background: transparent;
+      color: #e8d5d0;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .room-nav-btn:hover {
+      background: rgba(255, 224, 230, 0.16);
+      color: #ffffff;
+    }
+
+    .room-nav-btn.active {
+      background: #e89cae;
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(232, 156, 174, 0.45);
+    }
+
     /* 右上角懸浮設定鍵 */
     .settings-fab {
       position: fixed;
@@ -191,39 +237,39 @@
       height: 11.0%;
     }
 
-    /* ★ 獨立實體拍立得卡片元件（附半透明和紙膠帶） */
+    /* ★ 加大版實體拍立得卡片元件（寬度提升至 10.2%，視覺清晰不吃力） */
     .polaroid-card {
       position: absolute;
-      width: 7.4%;
-      aspect-ratio: 3 / 3.65;
+      width: 10.2%;
+      aspect-ratio: 3 / 3.6;
       background: #fdf8f4;
-      padding: 0.45% 0.45% 1.45% 0.45%;
-      border-radius: 3px;
-      box-shadow: 0 6px 16px rgba(45, 32, 26, 0.28), 0 1px 3px rgba(0, 0, 0, 0.12);
+      padding: 0.6% 0.6% 1.8% 0.6%;
+      border-radius: 4px;
+      box-shadow: 0 8px 22px rgba(45, 32, 26, 0.32), 0 2px 5px rgba(0, 0, 0, 0.14);
       cursor: pointer;
       transition: transform 0.25s ease, box-shadow 0.25s ease;
       z-index: 15;
     }
 
     .polaroid-card:hover {
-      box-shadow: 0 10px 24px rgba(45, 32, 26, 0.38), 0 0 14px rgba(255, 224, 230, 0.6);
+      box-shadow: 0 12px 28px rgba(45, 32, 26, 0.42), 0 0 16px rgba(255, 224, 230, 0.65);
       z-index: 25;
     }
 
     .polaroid-tape {
       position: absolute;
-      top: -8%;
+      top: -7.5%;
       left: 50%;
       transform: translateX(-50%);
       width: 36%;
-      height: 14%;
-      background: rgba(232, 198, 175, 0.78);
+      height: 13%;
+      background: rgba(232, 198, 175, 0.82);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
       pointer-events: none;
     }
 
     .polaroid-right .polaroid-tape {
-      background: rgba(235, 185, 195, 0.78);
+      background: rgba(235, 185, 195, 0.82);
     }
 
     .polaroid-photo-slot {
@@ -245,27 +291,27 @@
     }
 
     .polaroid-placeholder {
-      font-size: clamp(10px, 1vw, 18px);
+      font-size: clamp(14px, 1.4vw, 24px);
       color: #a8958b;
       opacity: 0.85;
     }
 
     .polaroid-left {
-      left: 77.6%;
-      top: 7.2%;
-      transform: rotate(-5.5deg);
+      left: 74.6%;
+      top: 5.5%;
+      transform: rotate(-5deg);
     }
     .polaroid-left:hover {
-      transform: rotate(-3deg) scale(1.04);
+      transform: rotate(-2.5deg) scale(1.05);
     }
 
     .polaroid-right {
       left: 86.2%;
-      top: 10.2%;
-      transform: rotate(7.5deg);
+      top: 9.2%;
+      transform: rotate(6.5deg);
     }
     .polaroid-right:hover {
-      transform: rotate(5deg) scale(1.04);
+      transform: rotate(4deg) scale(1.05);
     }
 
     /* 右下角加大版電子數位時鐘顯示器 */
@@ -424,6 +470,12 @@
 </head>
 <body>
 
+  <!-- ★ 左上角空間導覽列 -->
+  <nav class="room-nav-bar" aria-label="辦公室空間切換">
+    <button class="room-nav-btn active">💻 我的座位</button>
+    <button class="room-nav-btn" onclick="goToMeetingRoom()">📊 會議室</button>
+  </nav>
+
   <!-- 右上角設定鍵 -->
   <button class="settings-fab" title="桌面設定" onclick="openSettings()">⚙️</button>
 
@@ -432,7 +484,7 @@
       <!-- 底圖 -->
       <img src="./desk-bg.png" alt="我的辦公桌" class="desk-bg" id="deskBgImg" />
 
-      <!-- ★ 實體拍立得卡片（左） -->
+      <!-- ★ 加大版實體拍立得卡片（左） -->
       <div class="polaroid-card polaroid-left" data-label="📷 點擊更換左側照片" onclick="triggerPolaroidUpload('left')">
         <div class="polaroid-tape"></div>
         <div class="polaroid-photo-slot" id="slot-left">
@@ -440,7 +492,7 @@
         </div>
       </div>
 
-      <!-- ★ 實體拍立得卡片（右） -->
+      <!-- ★ 加大版實體拍立得卡片（右） -->
       <div class="polaroid-card polaroid-right" data-label="📷 點擊更換右側照片" onclick="triggerPolaroidUpload('right')">
         <div class="polaroid-tape"></div>
         <div class="polaroid-photo-slot" id="slot-right">
@@ -522,7 +574,7 @@
     updateDateTime();
     setInterval(updateDateTime, 1000);
 
-    // 2. IndexedDB 大容量本地圖片儲存（支援高畫質背景圖不卡頓）
+    // 2. IndexedDB 大容量本地圖片儲存
     const DB_NAME = 'YuxiDeskDB';
     const STORE_NAME = 'images';
 
@@ -624,7 +676,7 @@
         const img = new Image();
         img.onload = async function () {
           const canvas = document.createElement('canvas');
-          const maxSize = 600;
+          const maxSize = 800;
           let width = img.width;
           let height = img.height;
 
@@ -641,7 +693,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
           renderPolaroidPhoto(activePolaroidSide, compressedDataUrl);
           await saveImageToDB(`polaroid_${activePolaroidSide}`, compressedDataUrl);
         };
@@ -672,12 +724,19 @@
       }
     }
 
-    // 5. 小燈籠切換護眼暖光
+    // 5. 前往會議室（獨立檔案 meeting.html 預留入口）
+    function goToMeetingRoom() {
+      // 之後建立好 meeting.html 時，只要將下面這行註解打開即可直接跳轉：
+      // window.location.href = './meeting.html';
+      openPreview('📊 前往會議室（meeting.html）', '已預留獨立檔案接口！等之後我們把 meeting.html（週目標白板＋AI 碎念工作整理）寫好放上去，點這裡就會直接走進會議室囉。');
+    }
+
+    // 6. 小燈籠切換護眼暖光
     function toggleWarmLight() {
       document.getElementById('deskStage').classList.toggle('warm-mode');
     }
 
-    // 6. 預覽彈窗控制
+    // 7. 預覽彈窗控制
     function openPreview(title, desc) {
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalDesc').textContent = desc;
@@ -688,7 +747,7 @@
       document.getElementById('previewModal').classList.remove('active');
     }
 
-    // 7. 初始化載入與手機視角置中
+    // 8. 初始化載入與手機視角置中
     window.addEventListener('load', () => {
       loadSavedAssets();
       const vp = document.getElementById('viewport');
