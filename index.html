@@ -8,7 +8,7 @@
   <title>我的專屬辦公桌</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -99,7 +99,7 @@
       bottom: 104%;
       left: 50%;
       transform: translateX(-50%) translateY(6px);
-      background: rgba(58, 45, 42, 0.88);
+      background: rgba(58, 45, 42, 0.9);
       color: #fff8f5;
       font-size: clamp(11px, 0.85vw, 14px);
       padding: 4px 10px;
@@ -117,37 +117,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 右側桌曆動態月份與日期 */
-    .calendar-date-badge {
-      position: absolute;
-      left: 77.5%;
-      top: 39.2%;
-      width: 5.2%;
-      height: 6.2%;
-      background: #f9efe6;
-      border-radius: 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      padding-left: 0.4%;
-      transform: rotate(3.5deg);
-      pointer-events: none;
-    }
-
-    .cal-day-num {
-      font-weight: 700;
-      font-size: clamp(10px, 1.1vw, 20px);
-      color: #4a3b35;
-      line-height: 1.05;
-    }
-
-    .cal-month-name {
-      font-size: clamp(7px, 0.58vw, 11px);
-      color: #7d685f;
-      line-height: 1.1;
-    }
-
     /* 各大功能互動區位置 */
     /* AOC 大螢幕 */
     .spot-monitor {
@@ -158,7 +127,7 @@
       border-radius: 6px;
     }
 
-    /* 右側桌曆 */
+    /* 右側桌曆（純互動鍵，保留原圖美美日期） */
     .spot-calendar {
       left: 76.5%;
       top: 36.8%;
@@ -174,24 +143,24 @@
       height: 18.8%;
     }
 
-    /* 右上角拍立得左（已向右下方精準平移對齊相紙框） */
+    /* 右上角拍立得左（往右上角精準推正對齊灰色相紙） */
     .spot-polaroid-left {
-      left: 79.1%;
-      top: 11.4%;
-      width: 6.2%;
-      height: 11.2%;
-      border-radius: 4px;
+      left: 78.6%;
+      top: 8.6%;
+      width: 6.5%;
+      height: 11.6%;
+      border-radius: 3px;
       transform: rotate(-6.5deg);
     }
 
-    /* 右上角拍立得右（已向右下方精準平移對齊相紙框） */
+    /* 右上角拍立得右（往右上角精準推正對齊灰色相紙） */
     .spot-polaroid-right {
-      left: 87.0%;
-      top: 14.6%;
-      width: 6.3%;
-      height: 11.4%;
-      border-radius: 4px;
-      transform: rotate(8.5deg);
+      left: 86.8%;
+      top: 11.6%;
+      width: 6.6%;
+      height: 11.8%;
+      border-radius: 3px;
+      transform: rotate(9.5deg);
     }
 
     /* 螢幕下方貓咪便利貼 */
@@ -218,48 +187,56 @@
       height: 11.0%;
     }
 
-    /* 右下角懸浮即時時間顯示器 Widget */
-    .floating-clock-widget {
+    /* 右下角加大版電子數位時鐘顯示器 */
+    .digital-clock-widget {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
-      background: rgba(58, 45, 42, 0.78);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 224, 230, 0.3);
-      border-radius: 16px;
-      padding: 10px 16px;
+      right: 24px;
+      bottom: 24px;
+      background: rgba(42, 32, 30, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 214, 224, 0.35);
+      border-radius: 20px;
+      padding: 14px 24px;
       color: #fff8f5;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-      z-index: 60;
-    }
-
-    .clock-icon {
-      font-size: 20px;
-      line-height: 1;
-    }
-
-    .clock-info {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      z-index: 60;
+      min-width: 210px;
     }
 
-    .widget-time {
-      font-size: 18px;
-      font-weight: 700;
+    .digital-time-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .digital-hm {
+      font-family: 'Orbitron', monospace;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      color: #ffdbe4;
+      text-shadow: 0 0 14px rgba(255, 182, 199, 0.55);
+    }
+
+    .digital-sec {
+      font-family: 'Orbitron', monospace;
+      font-size: 16px;
+      font-weight: 600;
+      color: #f3b5c4;
       letter-spacing: 0.04em;
-      line-height: 1.1;
-      color: #ffe6ec;
     }
 
-    .widget-date {
-      font-size: 11px;
-      color: #e6d3ce;
-      margin-top: 2px;
+    .digital-date-row {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e8d5d0;
+      margin-top: 6px;
+      letter-spacing: 0.04em;
     }
 
     /* 暫存功能預告彈窗 */
@@ -326,12 +303,6 @@
       <!-- 底圖 -->
       <img src="./desk-bg.png" alt="我的辦公桌" class="desk-bg" />
 
-      <!-- 即時日期：右側桌曆 -->
-      <div class="calendar-date-badge">
-        <span class="cal-day-num" id="calDay">12</span>
-        <span class="cal-month-name" id="calMonth">December</span>
-      </div>
-
       <!-- 互動熱區 -->
       <div class="hotspot spot-monitor" data-label="💻 電腦螢幕（自訂桌布 / 今日待辦）" onclick="openPreview('電腦螢幕看板', '之後這裡會放你的自訂桌布、今日待辦清單與工作代幣計數器！')"></div>
       <div class="hotspot spot-calendar" data-label="📅 互動月曆與提醒" onclick="openPreview('互動式月曆', '之後點這裡會展開完整月曆，支援新增行程與電腦桌面準時提醒！')"></div>
@@ -344,13 +315,13 @@
     </div>
   </div>
 
-  <!-- 右下角即時時間顯示器 Widget -->
-  <div class="floating-clock-widget">
-    <span class="clock-icon">🕰️</span>
-    <div class="clock-info">
-      <div class="widget-time" id="widgetTime">00:00:00</div>
-      <div class="widget-date" id="widgetDate">2026/12/12 週六</div>
+  <!-- 右下角加大版電子數位時鐘 -->
+  <div class="digital-clock-widget">
+    <div class="digital-time-row">
+      <span class="digital-hm" id="widgetHM">00:00</span>
+      <span class="digital-sec" id="widgetSec">00</span>
     </div>
+    <div class="digital-date-row" id="widgetDate">2026/12/12 週六</div>
   </div>
 
   <!-- 預覽提示彈窗 -->
@@ -363,7 +334,7 @@
   </div>
 
   <script>
-    // 1. 同步更新右下角時間顯示器與桌曆日期
+    // 1. 同步更新右下角電子數位時鐘
     function updateDateTime() {
       const now = new Date();
       const year = now.getFullYear();
@@ -376,15 +347,9 @@
       const weekDays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
       const weekStr = weekDays[now.getDay()];
 
-      document.getElementById('widgetTime').textContent = `${hours}:${minutes}:${seconds}`;
+      document.getElementById('widgetHM').textContent = `${hours}:${minutes}`;
+      document.getElementById('widgetSec').textContent = seconds;
       document.getElementById('widgetDate').textContent = `${year}/${monthNum}/${day} ${weekStr}`;
-
-      const months = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
-      ];
-      document.getElementById('calDay').textContent = day;
-      document.getElementById('calMonth').textContent = months[now.getMonth()];
     }
 
     updateDateTime();
