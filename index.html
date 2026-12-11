@@ -73,7 +73,7 @@
       pointer-events: none;
     }
 
-    /* 左上角空間導覽列（我的座位 / 會議室 / 代幣預留） */
+    /* 左上角空間導覽列（我的座位 / 會議室 / 代幣） */
     .room-nav-bar {
       position: fixed;
       top: 18px;
@@ -161,21 +161,10 @@
       transform: rotate(35deg) scale(1.06);
     }
 
-    /* 通用互動熱區 */
+    /* ★ 統一為純透明無框互動熱區（不顯示發光方框，僅顯示上方小標籤） */
     .hotspot {
       position: absolute;
       cursor: pointer;
-      border-radius: 10px;
-      transition: background-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .hotspot:hover {
-      background-color: rgba(255, 245, 238, 0.14);
-      box-shadow: 0 0 18px rgba(255, 224, 230, 0.45);
-    }
-
-    /* 純透明按鍵模式 */
-    .hotspot.ghost-btn:hover {
       background-color: transparent;
       box-shadow: none;
     }
@@ -185,7 +174,7 @@
     .polaroid-card::after {
       content: attr(data-label);
       position: absolute;
-      bottom: 105%;
+      bottom: 104%;
       left: 50%;
       transform: translateX(-50%) translateY(6px);
       background: rgba(58, 45, 42, 0.9);
@@ -207,6 +196,12 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* 大螢幕的提示標籤固定在螢幕上方邊緣內側，避免超出視窗頂部 */
+    .spot-monitor::after {
+      bottom: auto;
+      top: 12px;
+    }
+
     /* 靠近最右邊的飲料杯提示標籤往左對齊，避免超出螢幕 */
     .spot-drink::after {
       left: auto;
@@ -223,7 +218,6 @@
       top: 3.1%;
       width: 42.1%;
       height: 43.2%;
-      border-radius: 6px;
     }
 
     .spot-calendar {
@@ -238,7 +232,6 @@
       top: 44.5%;
       width: 7.8%;
       height: 25.0%;
-      border-radius: 16px;
     }
 
     .spot-phone {
@@ -284,7 +277,7 @@
     }
 
     .polaroid-card:hover {
-      box-shadow: 0 12px 28px rgba(45, 32, 26, 0.42), 0 0 16px rgba(255, 224, 230, 0.65);
+      box-shadow: 0 12px 28px rgba(45, 32, 26, 0.42);
       z-index: 25;
     }
 
@@ -549,13 +542,13 @@
       <input type="file" id="polaroidFileInput" accept="image/*" style="display: none;" onchange="handlePolaroidFile(event)" />
       <input type="file" id="bgFileInput" accept="image/*" style="display: none;" onchange="handleBgFile(event)" />
 
-      <!-- ★ 全部互動熱區皆已綁定獨立 HTML 頁面入口 -->
-      <div class="hotspot spot-monitor" data-label="💻 電腦螢幕（待辦與桌布）" onclick="openModule('monitor')"></div>
+      <!-- 全部互動熱區皆統一為純透明無框模式 -->
+      <div class="hotspot spot-monitor" data-label="💻 電腦螢幕（Teams 陪讀視訊）" onclick="openModule('monitor')"></div>
       <div class="hotspot spot-calendar" data-label="📅 互動月曆與提醒" onclick="openModule('calendar')"></div>
       <div class="hotspot spot-drink" data-label="🏠 下班回家（房間模式）" onclick="openModule('home')"></div>
       <div class="hotspot spot-phone" data-label="📱 手機聊天室" onclick="openModule('phone')"></div>
       <div class="hotspot spot-notes" data-label="📝 貓咪便利貼" onclick="openModule('notes')"></div>
-      <div class="hotspot ghost-btn spot-figure" data-label="✨ 桌上小公仔" onclick="openModule('companion')"></div>
+      <div class="hotspot spot-figure" data-label="✨ 桌上小公仔" onclick="openModule('companion')"></div>
       <div class="hotspot spot-lantern" data-label="🏮 切換護眼暖光" onclick="toggleWarmLight()"></div>
     </div>
   </div>
@@ -600,12 +593,12 @@
   </div>
 
   <script>
-    // ★ 統一獨立頁面路由總表（未來只要把對應檔案上傳到 GitHub，將 ready 改為 true 就會直接跳轉！）
+    // 統一獨立頁面路由總表
     const MODULE_ROUTES = {
       monitor: {
         file: './monitor.html',
-        title: '💻 電腦螢幕看板',
-        desc: '獨立頁面已綁定！之後建立 monitor.html（今日待辦清單、工作代幣結算、大螢幕桌布切換）後即可直接進入。',
+        title: '💻 電腦螢幕（Teams 陪讀視訊）',
+        desc: '獨立頁面已綁定！',
         ready: true
       },
       calendar: {
@@ -840,8 +833,8 @@
       document.getElementById('deskStage').classList.toggle('warm-mode');
     }
 
-    // 6. 初始化載入與手機視角置中
-      window.addEventListener('load', () => {
+    // 6. 初始化載入、代幣同步與手機視角置中
+    window.addEventListener('load', () => {
       document.getElementById('coinCount').textContent = localStorage.getItem('yuxi_desk_coins') || '0';
       loadSavedAssets();
       const vp = document.getElementById('viewport');
