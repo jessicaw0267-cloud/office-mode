@@ -86,17 +86,18 @@
       box-shadow: 0 0 18px rgba(255, 224, 230, 0.45);
     }
 
-    /* 純透明按鍵模式（不顯示發光方框，保留原本物件外觀，僅顯示文字小提示） */
+    /* 純透明按鍵模式 */
     .hotspot.ghost-btn:hover {
       background-color: transparent;
       box-shadow: none;
     }
 
     /* 懸浮小標籤提示 */
-    .hotspot::after {
+    .hotspot::after,
+    .polaroid-card::after {
       content: attr(data-label);
       position: absolute;
-      bottom: 104%;
+      bottom: 105%;
       left: 50%;
       transform: translateX(-50%) translateY(6px);
       background: rgba(58, 45, 42, 0.9);
@@ -109,16 +110,16 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      z-index: 20;
+      z-index: 30;
     }
 
-    .hotspot:hover::after {
+    .hotspot:hover::after,
+    .polaroid-card:hover::after {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
     /* 各大功能互動區位置 */
-    /* AOC 大螢幕 */
     .spot-monitor {
       left: 28.9%;
       top: 3.1%;
@@ -127,7 +128,6 @@
       border-radius: 6px;
     }
 
-    /* 右側桌曆（純互動鍵，保留原圖美美日期） */
     .spot-calendar {
       left: 76.5%;
       top: 36.8%;
@@ -135,7 +135,6 @@
       height: 29.0%;
     }
 
-    /* 右下角手機 */
     .spot-phone {
       left: 62.6%;
       top: 76.2%;
@@ -143,27 +142,6 @@
       height: 18.8%;
     }
 
-    /* 右上角拍立得左（往右上角精準推正對齊灰色相紙） */
-    .spot-polaroid-left {
-      left: 78.6%;
-      top: 8.6%;
-      width: 6.5%;
-      height: 11.6%;
-      border-radius: 3px;
-      transform: rotate(-6.5deg);
-    }
-
-    /* 右上角拍立得右（往右上角精準推正對齊灰色相紙） */
-    .spot-polaroid-right {
-      left: 86.8%;
-      top: 11.6%;
-      width: 6.6%;
-      height: 11.8%;
-      border-radius: 3px;
-      transform: rotate(9.5deg);
-    }
-
-    /* 螢幕下方貓咪便利貼 */
     .spot-notes {
       left: 29.5%;
       top: 47.2%;
@@ -171,7 +149,6 @@
       height: 7.5%;
     }
 
-    /* Q 版公仔互動區（透明按鍵） */
     .spot-figure {
       left: 43.5%;
       top: 47.5%;
@@ -179,12 +156,92 @@
       height: 13.0%;
     }
 
-    /* 復古小燈籠（切換護眼暖光） */
     .spot-lantern {
       left: 58.2%;
       top: 49.5%;
       width: 3.5%;
       height: 11.0%;
+    }
+
+    /* ★ 獨立實體拍立得卡片元件（附半透明和紙膠帶） */
+    .polaroid-card {
+      position: absolute;
+      width: 7.4%;
+      aspect-ratio: 3 / 3.65;
+      background: #fdf8f4;
+      padding: 0.45% 0.45% 1.45% 0.45%;
+      border-radius: 3px;
+      box-shadow: 0 6px 16px rgba(45, 32, 26, 0.28), 0 1px 3px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      z-index: 15;
+    }
+
+    .polaroid-card:hover {
+      box-shadow: 0 10px 24px rgba(45, 32, 26, 0.38), 0 0 14px rgba(255, 224, 230, 0.6);
+      z-index: 25;
+    }
+
+    /* 拍立得上方半透明和紙膠帶 */
+    .polaroid-tape {
+      position: absolute;
+      top: -8%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36%;
+      height: 14%;
+      background: rgba(232, 198, 175, 0.78);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      pointer-events: none;
+    }
+
+    .polaroid-right .polaroid-tape {
+      background: rgba(235, 185, 195, 0.78);
+    }
+
+    /* 拍立得內側相片區 */
+    .polaroid-photo-slot {
+      width: 100%;
+      height: 100%;
+      background: #e6dad2;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .polaroid-photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid-placeholder {
+      font-size: clamp(10px, 1vw, 18px);
+      color: #a8958b;
+      opacity: 0.85;
+    }
+
+    /* 左拍立得定位與微傾 */
+    .polaroid-left {
+      left: 77.6%;
+      top: 7.2%;
+      transform: rotate(-5.5deg);
+    }
+    .polaroid-left:hover {
+      transform: rotate(-3deg) scale(1.04);
+    }
+
+    /* 右拍立得定位與微傾 */
+    .polaroid-right {
+      left: 86.2%;
+      top: 10.2%;
+      transform: rotate(7.5deg);
+    }
+    .polaroid-right:hover {
+      transform: rotate(5deg) scale(1.04);
     }
 
     /* 右下角加大版電子數位時鐘顯示器 */
@@ -303,12 +360,29 @@
       <!-- 底圖 -->
       <img src="./desk-bg.png" alt="我的辦公桌" class="desk-bg" />
 
+      <!-- ★ 實體拍立得卡片（左） -->
+      <div class="polaroid-card polaroid-left" data-label="📷 點擊更換左側照片" onclick="triggerPolaroidUpload('left')">
+        <div class="polaroid-tape"></div>
+        <div class="polaroid-photo-slot" id="slot-left">
+          <span class="polaroid-placeholder">＋</span>
+        </div>
+      </div>
+
+      <!-- ★ 實體拍立得卡片（右） -->
+      <div class="polaroid-card polaroid-right" data-label="📷 點擊更換右側照片" onclick="triggerPolaroidUpload('right')">
+        <div class="polaroid-tape"></div>
+        <div class="polaroid-photo-slot" id="slot-right">
+          <span class="polaroid-placeholder">＋</span>
+        </div>
+      </div>
+
+      <!-- 隱藏的圖片上傳選擇器 -->
+      <input type="file" id="polaroidFileInput" accept="image/*" style="display: none;" onchange="handlePolaroidFile(event)" />
+
       <!-- 互動熱區 -->
       <div class="hotspot spot-monitor" data-label="💻 電腦螢幕（自訂桌布 / 今日待辦）" onclick="openPreview('電腦螢幕看板', '之後這裡會放你的自訂桌布、今日待辦清單與工作代幣計數器！')"></div>
       <div class="hotspot spot-calendar" data-label="📅 互動月曆與提醒" onclick="openPreview('互動式月曆', '之後點這裡會展開完整月曆，支援新增行程與電腦桌面準時提醒！')"></div>
       <div class="hotspot spot-phone" data-label="📱 手機聊天室" onclick="openPreview('專屬手機', '之後點這裡會滑出聊天視窗，可以直接用對話安排行程！')"></div>
-      <div class="hotspot spot-polaroid-left" data-label="🖼️ 拍立得相框（左）" onclick="openPreview('左側拍立得', '之後點這裡可以直接上傳替換你喜歡的照片！')"></div>
-      <div class="hotspot spot-polaroid-right" data-label="🖼️ 拍立得相框（右）" onclick="openPreview('右側拍立得', '之後點這裡可以直接上傳替換你喜歡的照片！')"></div>
       <div class="hotspot spot-notes" data-label="📝 置頂急件便利貼" onclick="openPreview('貓咪便利貼', '之後會自動同步顯示你最急的 2 件待辦事項！')"></div>
       <div class="hotspot ghost-btn spot-figure" data-label="✨ 桌上小公仔" onclick="openPreview('桌上小公仔', '之後點公仔會跳出專屬的陪伴小語彩蛋！')"></div>
       <div class="hotspot spot-lantern" data-label="🏮 切換護眼暖光" onclick="toggleWarmLight()"></div>
@@ -355,12 +429,73 @@
     updateDateTime();
     setInterval(updateDateTime, 1000);
 
-    // 2. 小燈籠切換護眼暖光
+    // 2. 拍立得上傳與本地保存功能
+    let activePolaroidSide = 'left';
+
+    function triggerPolaroidUpload(side) {
+      activePolaroidSide = side;
+      const input = document.getElementById('polaroidFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    function handlePolaroidFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        // 自動壓縮圖片尺寸以節省儲存空間，保持清晰度
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxSize = 600;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height && width > maxSize) {
+            height *= maxSize / width;
+            width = maxSize;
+          } else if (height > maxSize) {
+            width *= maxSize / height;
+            height = maxSize;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          renderPolaroidPhoto(activePolaroidSide, compressedDataUrl);
+          localStorage.setItem(`desk_polaroid_${activePolaroidSide}`, compressedDataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPolaroidPhoto(side, dataUrl) {
+      const slot = document.getElementById(`slot-${side}`);
+      if (slot && dataUrl) {
+        slot.innerHTML = `<img src="${dataUrl}" alt="拍立得回憶" />`;
+      }
+    }
+
+    // 頁面載入時自動還原已上傳的拍立得照片
+    function loadSavedPolaroids() {
+      const leftData = localStorage.getItem('desk_polaroid_left');
+      const rightData = localStorage.getItem('desk_polaroid_right');
+      if (leftData) renderPolaroidPhoto('left', leftData);
+      if (rightData) renderPolaroidPhoto('right', rightData);
+    }
+
+    // 3. 小燈籠切換護眼暖光
     function toggleWarmLight() {
       document.getElementById('deskStage').classList.toggle('warm-mode');
     }
 
-    // 3. 預覽彈窗控制
+    // 4. 預覽彈窗控制
     function openPreview(title, desc) {
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalDesc').textContent = desc;
@@ -371,8 +506,9 @@
       document.getElementById('previewModal').classList.remove('active');
     }
 
-    // 4. 手機直立開啟時，自動將視角捲動到桌子正中央
+    // 5. 初始化載入與手機視角置中
     window.addEventListener('load', () => {
+      loadSavedPolaroids();
       const vp = document.getElementById('viewport');
       if (vp.scrollWidth > vp.clientWidth) {
         vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
