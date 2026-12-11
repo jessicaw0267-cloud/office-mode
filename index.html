@@ -8,7 +8,7 @@
   <title>我的專屬辦公桌</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -78,12 +78,18 @@
       position: absolute;
       cursor: pointer;
       border-radius: 10px;
-      transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .hotspot:hover {
       background-color: rgba(255, 245, 238, 0.14);
       box-shadow: 0 0 18px rgba(255, 224, 230, 0.45);
+    }
+
+    /* 純透明按鍵模式（不顯示發光方框，保留原本物件外觀，僅顯示文字小提示） */
+    .hotspot.ghost-btn:hover {
+      background-color: transparent;
+      box-shadow: none;
     }
 
     /* 懸浮小標籤提示 */
@@ -103,6 +109,7 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      z-index: 20;
     }
 
     .hotspot:hover::after {
@@ -110,57 +117,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* ① 小熊數位鬧鐘即時時間疊層 */
-    .bear-clock-display {
-      position: absolute;
-      left: 21.7%;
-      top: 57.1%;
-      width: 5.9%;
-      height: 5.6%;
-      background: #f5e2cf;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform: rotate(-5.5deg) skewX(2deg);
-      box-shadow: inset 0 1px 4px rgba(160, 120, 90, 0.25);
-      pointer-events: none;
-    }
-
-    .bear-clock-text {
-      font-family: 'Orbitron', monospace;
-      font-weight: 700;
-      font-size: clamp(10px, 1.15vw, 22px);
-      color: #ffffff;
-      text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(180, 140, 110, 0.6);
-      letter-spacing: 0.04em;
-    }
-
-    /* ② 右下角 iPhone 鎖屏即時時間疊層 */
-    .phone-clock-overlay {
-      position: absolute;
-      left: 66.2%;
-      top: 78.6%;
-      width: 5.6%;
-      height: 3.2%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transform: rotate(-28deg) skewX(24deg);
-      pointer-events: none;
-    }
-
-    .phone-clock-time {
-      font-family: 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: clamp(8px, 0.85vw, 16px);
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(40, 30, 50, 0.7);
-      line-height: 1;
-    }
-
-    /* ③ 右側桌曆動態月份與日期 */
+    /* 右側桌曆動態月份與日期 */
     .calendar-date-badge {
       position: absolute;
       left: 77.5%;
@@ -191,7 +148,7 @@
       line-height: 1.1;
     }
 
-    /* ④ 各大功能互動區位置 */
+    /* 各大功能互動區位置 */
     /* AOC 大螢幕 */
     .spot-monitor {
       left: 28.9%;
@@ -217,21 +174,23 @@
       height: 18.8%;
     }
 
-    /* 右上角拍立得左 */
+    /* 右上角拍立得左（已向右下方精準平移對齊相紙框） */
     .spot-polaroid-left {
-      left: 78.0%;
-      top: 10.2%;
-      width: 7.2%;
-      height: 12.2%;
+      left: 79.1%;
+      top: 11.4%;
+      width: 6.2%;
+      height: 11.2%;
+      border-radius: 4px;
       transform: rotate(-6.5deg);
     }
 
-    /* 右上角拍立得右 */
+    /* 右上角拍立得右（已向右下方精準平移對齊相紙框） */
     .spot-polaroid-right {
-      left: 85.9%;
-      top: 13.4%;
-      width: 7.2%;
-      height: 12.2%;
+      left: 87.0%;
+      top: 14.6%;
+      width: 6.3%;
+      height: 11.4%;
+      border-radius: 4px;
       transform: rotate(8.5deg);
     }
 
@@ -243,12 +202,12 @@
       height: 7.5%;
     }
 
-    /* Q 版公仔互動區 */
+    /* Q 版公仔互動區（透明按鍵） */
     .spot-figure {
-      left: 42.5%;
-      top: 47.0%;
-      width: 7.5%;
-      height: 13.5%;
+      left: 43.5%;
+      top: 47.5%;
+      width: 6.5%;
+      height: 13.0%;
     }
 
     /* 復古小燈籠（切換護眼暖光） */
@@ -259,32 +218,48 @@
       height: 11.0%;
     }
 
-    /* 底部極簡提示條（可關閉） */
-    .status-pill {
+    /* 右下角懸浮即時時間顯示器 Widget */
+    .floating-clock-widget {
       position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(45, 36, 34, 0.82);
-      backdrop-filter: blur(8px);
-      color: #f7ebe6;
-      font-size: 12px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 224, 230, 0.25);
-      z-index: 50;
+      right: 18px;
+      bottom: 18px;
+      background: rgba(58, 45, 42, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 224, 230, 0.3);
+      border-radius: 16px;
+      padding: 10px 16px;
+      color: #fff8f5;
       display: flex;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      z-index: 60;
     }
 
-    .status-pill button {
-      background: none;
-      border: none;
-      color: #ffb7c5;
-      cursor: pointer;
-      font-size: 12px;
+    .clock-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .clock-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .widget-time {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: #ffe6ec;
+    }
+
+    .widget-date {
+      font-size: 11px;
+      color: #e6d3ce;
+      margin-top: 2px;
     }
 
     /* 暫存功能預告彈窗 */
@@ -351,38 +326,31 @@
       <!-- 底圖 -->
       <img src="./desk-bg.png" alt="我的辦公桌" class="desk-bg" />
 
-      <!-- 即時時間：小熊鬧鐘 -->
-      <div class="bear-clock-display">
-        <span class="bear-clock-text" id="bearClock">00:00</span>
-      </div>
-
-      <!-- 即時時間：右下角手機 -->
-      <div class="phone-clock-overlay">
-        <span class="phone-clock-time" id="phoneClock">00:00</span>
-      </div>
-
       <!-- 即時日期：右側桌曆 -->
       <div class="calendar-date-badge">
-        <span class="cal-day-num" id="calDay">11</span>
+        <span class="cal-day-num" id="calDay">12</span>
         <span class="cal-month-name" id="calMonth">December</span>
       </div>
 
-      <!-- 互動熱區（先接好預告提示，下一步逐一裝入正式模組） -->
+      <!-- 互動熱區 -->
       <div class="hotspot spot-monitor" data-label="💻 電腦螢幕（自訂桌布 / 今日待辦）" onclick="openPreview('電腦螢幕看板', '之後這裡會放你的自訂桌布、今日待辦清單與工作代幣計數器！')"></div>
       <div class="hotspot spot-calendar" data-label="📅 互動月曆與提醒" onclick="openPreview('互動式月曆', '之後點這裡會展開完整月曆，支援新增行程與電腦桌面準時提醒！')"></div>
       <div class="hotspot spot-phone" data-label="📱 手機聊天室" onclick="openPreview('專屬手機', '之後點這裡會滑出聊天視窗，可以直接用對話安排行程！')"></div>
       <div class="hotspot spot-polaroid-left" data-label="🖼️ 拍立得相框（左）" onclick="openPreview('左側拍立得', '之後點這裡可以直接上傳替換你喜歡的照片！')"></div>
       <div class="hotspot spot-polaroid-right" data-label="🖼️ 拍立得相框（右）" onclick="openPreview('右側拍立得', '之後點這裡可以直接上傳替換你喜歡的照片！')"></div>
       <div class="hotspot spot-notes" data-label="📝 置頂急件便利貼" onclick="openPreview('貓咪便利貼', '之後會自動同步顯示你最急的 2 件待辦事項！')"></div>
-      <div class="hotspot spot-figure" data-label="✨ 桌上小公仔" onclick="openPreview('桌上小公仔', '之後點公仔會跳出專屬的陪伴小語彩蛋！')"></div>
+      <div class="hotspot ghost-btn spot-figure" data-label="✨ 桌上小公仔" onclick="openPreview('桌上小公仔', '之後點公仔會跳出專屬的陪伴小語彩蛋！')"></div>
       <div class="hotspot spot-lantern" data-label="🏮 切換護眼暖光" onclick="toggleWarmLight()"></div>
     </div>
   </div>
 
-  <!-- 底部操作提示條 -->
-  <div class="status-pill" id="statusPill">
-    <span>🌸 辦公桌基礎舞台已就緒（滑鼠移到桌上物件可看熱區，點小燈籠可切換暖光）</span>
-    <button onclick="document.getElementById('statusPill').style.display='none'">知道了</button>
+  <!-- 右下角即時時間顯示器 Widget -->
+  <div class="floating-clock-widget">
+    <span class="clock-icon">🕰️</span>
+    <div class="clock-info">
+      <div class="widget-time" id="widgetTime">00:00:00</div>
+      <div class="widget-date" id="widgetDate">2026/12/12 週六</div>
+    </div>
   </div>
 
   <!-- 預覽提示彈窗 -->
@@ -395,17 +363,22 @@
   </div>
 
   <script>
-    // 1. 同步更新小熊鬧鐘、手機鎖屏時間與桌曆日期
+    // 1. 同步更新右下角時間顯示器與桌曆日期
     function updateDateTime() {
       const now = new Date();
+      const year = now.getFullYear();
+      const monthNum = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
       const hours = String(now.getHours()).padStart(2, '0');
       const minutes = String(now.getMinutes()).padStart(2, '0');
-      const timeStr = `${hours}:${minutes}`;
+      const seconds = String(now.getSeconds()).padStart(2, '0');
 
-      document.getElementById('bearClock').textContent = timeStr;
-      document.getElementById('phoneClock').textContent = timeStr;
+      const weekDays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+      const weekStr = weekDays[now.getDay()];
 
-      const day = String(now.getDate()).padStart(2, '0');
+      document.getElementById('widgetTime').textContent = `${hours}:${minutes}:${seconds}`;
+      document.getElementById('widgetDate').textContent = `${year}/${monthNum}/${day} ${weekStr}`;
+
       const months = [
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
