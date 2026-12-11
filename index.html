@@ -73,6 +73,34 @@
       pointer-events: none;
     }
 
+    /* 右上角懸浮設定鍵 */
+    .settings-fab {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(42, 32, 30, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 214, 224, 0.35);
+      color: #ffdbe4;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 70;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      transition: transform 0.25s ease, background 0.2s ease;
+    }
+
+    .settings-fab:hover {
+      background: rgba(65, 48, 45, 0.92);
+      transform: rotate(35deg) scale(1.06);
+    }
+
     /* 通用互動熱區 */
     .hotspot {
       position: absolute;
@@ -182,7 +210,6 @@
       z-index: 25;
     }
 
-    /* 拍立得上方半透明和紙膠帶 */
     .polaroid-tape {
       position: absolute;
       top: -8%;
@@ -199,7 +226,6 @@
       background: rgba(235, 185, 195, 0.78);
     }
 
-    /* 拍立得內側相片區 */
     .polaroid-photo-slot {
       width: 100%;
       height: 100%;
@@ -224,7 +250,6 @@
       opacity: 0.85;
     }
 
-    /* 左拍立得定位與微傾 */
     .polaroid-left {
       left: 77.6%;
       top: 7.2%;
@@ -234,7 +259,6 @@
       transform: rotate(-3deg) scale(1.04);
     }
 
-    /* 右拍立得定位與微傾 */
     .polaroid-right {
       left: 86.2%;
       top: 10.2%;
@@ -296,7 +320,7 @@
       letter-spacing: 0.04em;
     }
 
-    /* 暫存功能預告彈窗 */
+    /* 彈窗通用樣式 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -315,9 +339,9 @@
     .modal-card {
       background: #fffaf7;
       color: #4a3b35;
-      width: min(90vw, 380px);
+      width: min(90vw, 400px);
       padding: 24px;
-      border-radius: 20px;
+      border-radius: 22px;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
       border: 1px solid #f2dcd6;
       text-align: center;
@@ -325,7 +349,7 @@
 
     .modal-card h3 {
       font-size: 18px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       color: #5c433c;
     }
 
@@ -336,29 +360,77 @@
       margin-bottom: 18px;
     }
 
-    .modal-close-btn {
+    .setting-section {
+      background: #f9f0ec;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .setting-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #5c433c;
+      margin-bottom: 6px;
+    }
+
+    .setting-section-hint {
+      font-size: 12px;
+      color: #8c756c;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
       background: #e89cae;
       color: #fff;
       border: none;
-      padding: 8px 24px;
+      padding: 9px 18px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: #d98297;
+    }
+
+    .btn-secondary {
+      background: #efe2dc;
+      color: #6b564e;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
       font-weight: 500;
       cursor: pointer;
       transition: background 0.2s;
     }
 
-    .modal-close-btn:hover {
-      background: #d98297;
+    .btn-secondary:hover {
+      background: #e4d2ca;
     }
   </style>
 </head>
 <body>
 
+  <!-- 右上角設定鍵 -->
+  <button class="settings-fab" title="桌面設定" onclick="openSettings()">⚙️</button>
+
   <div class="viewport-wrapper" id="viewport">
     <div class="desk-stage" id="deskStage">
       <!-- 底圖 -->
-      <img src="./desk-bg.png" alt="我的辦公桌" class="desk-bg" />
+      <img src="./desk-bg.png" alt="我的辦公桌" class="desk-bg" id="deskBgImg" />
 
       <!-- ★ 實體拍立得卡片（左） -->
       <div class="polaroid-card polaroid-left" data-label="📷 點擊更換左側照片" onclick="triggerPolaroidUpload('left')">
@@ -378,6 +450,7 @@
 
       <!-- 隱藏的圖片上傳選擇器 -->
       <input type="file" id="polaroidFileInput" accept="image/*" style="display: none;" onchange="handlePolaroidFile(event)" />
+      <input type="file" id="bgFileInput" accept="image/*" style="display: none;" onchange="handleBgFile(event)" />
 
       <!-- 互動熱區 -->
       <div class="hotspot spot-monitor" data-label="💻 電腦螢幕（自訂桌布 / 今日待辦）" onclick="openPreview('電腦螢幕看板', '之後這裡會放你的自訂桌布、今日待辦清單與工作代幣計數器！')"></div>
@@ -398,12 +471,32 @@
     <div class="digital-date-row" id="widgetDate">2026/12/12 週六</div>
   </div>
 
+  <!-- 設定面板彈窗 -->
+  <div class="modal-backdrop" id="settingsModal" onclick="closeSettings()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3>⚙️ 桌面個人化設定</h3>
+
+      <div class="setting-section">
+        <div class="setting-section-title">🖼️ 更換辦公桌背景圖</div>
+        <div class="setting-section-hint">
+          可直接從電腦或手機選擇 16:9 圖片替換背景（會自動保存在目前裝置，不用重新上傳 GitHub）。
+        </div>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="triggerBgUpload()">選擇新背景圖</button>
+          <button class="btn-secondary" onclick="resetBgImage()">恢復預設圖</button>
+        </div>
+      </div>
+
+      <button class="btn-secondary" style="width: 100%;" onclick="closeSettings()">關閉設定</button>
+    </div>
+  </div>
+
   <!-- 預覽提示彈窗 -->
-  <div class="modal-backdrop" id="previewModal" onclick="closePreview(event)">
+  <div class="modal-backdrop" id="previewModal" onclick="closePreview()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3 id="modalTitle">功能預留區</h3>
       <p id="modalDesc">功能模組建置中。</p>
-      <button class="modal-close-btn" onclick="closePreview()">好喔</button>
+      <button class="btn-primary" style="width: 120px;" onclick="closePreview()">好喔</button>
     </div>
   </div>
 
@@ -429,7 +522,90 @@
     updateDateTime();
     setInterval(updateDateTime, 1000);
 
-    // 2. 拍立得上傳與本地保存功能
+    // 2. IndexedDB 大容量本地圖片儲存（支援高畫質背景圖不卡頓）
+    const DB_NAME = 'YuxiDeskDB';
+    const STORE_NAME = 'images';
+
+    function openImageDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveImageToDB(key, dataUrl) {
+      const db = await openImageDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(dataUrl, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getImageFromDB(key) {
+      const db = await openImageDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteImageFromDB(key) {
+      const db = await openImageDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // 3. 背景圖更換與還原
+    function openSettings() {
+      document.getElementById('settingsModal').classList.add('active');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('active');
+    }
+
+    function triggerBgUpload() {
+      const input = document.getElementById('bgFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    function handleBgFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        const dataUrl = e.target.result;
+        document.getElementById('deskBgImg').src = dataUrl;
+        await saveImageToDB('custom_desk_bg', dataUrl);
+        closeSettings();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function resetBgImage() {
+      await deleteImageFromDB('custom_desk_bg');
+      document.getElementById('deskBgImg').src = './desk-bg.png';
+      closeSettings();
+    }
+
+    // 4. 拍立得上傳與本地保存功能
     let activePolaroidSide = 'left';
 
     function triggerPolaroidUpload(side) {
@@ -445,9 +621,8 @@
 
       const reader = new FileReader();
       reader.onload = function (e) {
-        // 自動壓縮圖片尺寸以節省儲存空間，保持清晰度
         const img = new Image();
-        img.onload = function () {
+        img.onload = async function () {
           const canvas = document.createElement('canvas');
           const maxSize = 600;
           let width = img.width;
@@ -468,7 +643,7 @@
 
           const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
           renderPolaroidPhoto(activePolaroidSide, compressedDataUrl);
-          localStorage.setItem(`desk_polaroid_${activePolaroidSide}`, compressedDataUrl);
+          await saveImageToDB(`polaroid_${activePolaroidSide}`, compressedDataUrl);
         };
         img.src = e.target.result;
       };
@@ -482,20 +657,27 @@
       }
     }
 
-    // 頁面載入時自動還原已上傳的拍立得照片
-    function loadSavedPolaroids() {
-      const leftData = localStorage.getItem('desk_polaroid_left');
-      const rightData = localStorage.getItem('desk_polaroid_right');
-      if (leftData) renderPolaroidPhoto('left', leftData);
-      if (rightData) renderPolaroidPhoto('right', rightData);
+    async function loadSavedAssets() {
+      try {
+        const savedBg = await getImageFromDB('custom_desk_bg');
+        if (savedBg) {
+          document.getElementById('deskBgImg').src = savedBg;
+        }
+        const leftData = await getImageFromDB('polaroid_left');
+        const rightData = await getImageFromDB('polaroid_right');
+        if (leftData) renderPolaroidPhoto('left', leftData);
+        if (rightData) renderPolaroidPhoto('right', rightData);
+      } catch (err) {
+        console.warn('讀取本機圖片快取失敗:', err);
+      }
     }
 
-    // 3. 小燈籠切換護眼暖光
+    // 5. 小燈籠切換護眼暖光
     function toggleWarmLight() {
       document.getElementById('deskStage').classList.toggle('warm-mode');
     }
 
-    // 4. 預覽彈窗控制
+    // 6. 預覽彈窗控制
     function openPreview(title, desc) {
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalDesc').textContent = desc;
@@ -506,9 +688,9 @@
       document.getElementById('previewModal').classList.remove('active');
     }
 
-    // 5. 初始化載入與手機視角置中
+    // 7. 初始化載入與手機視角置中
     window.addEventListener('load', () => {
-      loadSavedPolaroids();
+      loadSavedAssets();
       const vp = document.getElementById('viewport');
       if (vp.scrollWidth > vp.clientWidth) {
         vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
