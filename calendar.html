@@ -792,6 +792,83 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+    /* ★ 升級版：言祈安的手寫質感便利貼 */
+ .yan-note-card {
+   position: relative;
+   background: linear-gradient(155deg, #fffdf5 0%, #f5efe0 100%);
+   border: 1px solid #e6dcc3;
+   border-radius: 4px 12px 12px 12px;
+   padding: 20px 16px 14px;
+   margin-top: auto;
+   transform: rotate(-1.2deg);
+   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(212, 195, 160, 0.25);
+   transition: transform 0.2s ease, box-shadow 0.2s ease;
+ }
+
+ .yan-note-card:hover {
+   transform: rotate(0deg) translateY(-2px);
+   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+ }
+
+ .note-tape {
+   position: absolute;
+   top: -11px;
+   left: 50%;
+   transform: translateX(-50%) rotate(2deg);
+   width: 72px;
+   height: 20px;
+   background: rgba(255, 255, 255, 0.42);
+   border-left: 2px dotted rgba(0, 0, 0, 0.12);
+   border-right: 2px dotted rgba(0, 0, 0, 0.12);
+   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+   backdrop-filter: blur(2px);
+ }
+
+ .note-header {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   margin-bottom: 8px;
+   padding-bottom: 6px;
+   border-bottom: 1px dashed rgba(90, 75, 60, 0.25);
+   font-size: 12px;
+   font-weight: 700;
+   color: #6b5847;
+   letter-spacing: 0.04em;
+ }
+
+ .note-body {
+   font-size: 14px;
+   line-height: 1.7;
+   color: #2f2620;
+   min-height: 44px;
+   white-space: pre-wrap;
+   font-weight: 500;
+ }
+
+ .note-body.muted {
+   color: #9c8c7c;
+   font-style: italic;
+   font-size: 13px;
+ }
+
+ .note-refresh-btn {
+   background: rgba(255, 255, 255, 0.65);
+   border: 1px solid #cbbda4;
+   color: #5c4b3c;
+   font-size: 11px;
+   font-weight: 700;
+   padding: 3px 9px;
+   border-radius: 6px;
+   cursor: pointer;
+   transition: background 0.15s, color 0.15s;
+ }
+
+ .note-refresh-btn:hover {
+   background: #5c4b3c;
+   color: #fffdf5;
+   border-color: #5c4b3c;
+ }
   </style>
 </head>
 <body>
