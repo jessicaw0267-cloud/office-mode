@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>互動式手帳月曆</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Noto Sans TC', sans-serif;
+      color: #4a3b35;
+      background: linear-gradient(135deg, #fdf3f0 0%, #f8e6e2 50%, #f2dcd8 100%);
+      padding: 18px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 頂部導覽列 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 250, 247, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #f0d7d0;
+      border-radius: 999px;
+      padding: 8px 16px;
+      box-shadow: 0 8px 24px rgba(92, 67, 60, 0.08);
+    }
+
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      background: #e89cae;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(232, 156, 174, 0.4);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .back-btn:hover {
+      background: #d98297;
+      transform: translateY(-1px);
+    }
+
+    .page-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #5c433c;
+    }
+
+    .countdown-badge {
+      background: #fff0f3;
+      border: 1px solid #f5c6d1;
+      color: #b84b68;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .countdown-badge.show {
+      display: flex;
+    }
+
+    .coin-pill {
+      background: #fff4d6;
+      border: 1px solid #f0d28c;
+      color: #8f6318;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* 主內容雙欄布局 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 0.9fr;
+      gap: 18px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    @media (max-width: 880px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .paper-card {
+      background: rgba(255, 252, 250, 0.92);
+      border: 1.5px solid #f0dcd5;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(92, 67, 60, 0.09);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 月曆切換標頭 */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .month-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #5c433c;
+      letter-spacing: 0.02em;
+    }
+
+    .cal-nav-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: #f5e6e1;
+      border: 1px solid #e6cec6;
+      color: #5c433c;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #ebd3cb;
+    }
+
+    /* 星期標題列 */
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9e8177;
+      margin-bottom: 8px;
+    }
+
+    .weekdays-row div:first-child { color: #d16b7a; }
+    .weekdays-row div:last-child { color: #6d8cb8; }
+
+    /* 日期格子 */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 0.96;
+      background: #fffaf7;
+      border: 1.5px solid #f2e2dc;
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s ease;
+    }
+
+    .day-cell:hover {
+      border-color: #e89cae;
+      background: #fff5f7;
+      transform: translateY(-1px);
+    }
+
+    .day-cell.other-month {
+      opacity: 0.35;
+      background: #f7efec;
+    }
+
+    .day-cell.today .day-num {
+      background: #e89cae;
+      color: #fff;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .day-cell.selected {
+      border-color: #d97890;
+      background: #fff0f4;
+      box-shadow: 0 0 0 2px rgba(232, 156, 174, 0.35);
+    }
+
+    .day-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .day-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: #5c433c;
+      line-height: 24px;
+      padding-left: 2px;
+    }
+
+    .day-sticker {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .dots-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 2px;
+    }
+
+    .event-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .dot-urgent { background: #e05a6d; }
+    .dot-work { background: #5a82c4; }
+    .dot-life { background: #5fa36b; }
+    .dot-love { background: #eb7da0; }
+
+    /* 右側當日明細面板 */
+    .detail-header {
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #f0dcd5;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .selected-date-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #5c433c;
+    }
+
+    .selected-weekday {
+      font-size: 13px;
+      color: #9e8177;
+    }
+
+    /* 每日心情貼紙印章 */
+    .sticker-bar {
+      background: #faf0ec;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .sticker-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7d6259;
+      margin-bottom: 6px;
+    }
+
+    .sticker-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sticker-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .sticker-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .sticker-btn.active {
+      border-color: #e89cae;
+      background: #fff0f4;
+    }
+
+    /* 新增行程表單 */
+    .event-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .field-input, .field-select {
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #ebd5cf;
+      background: #fff;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 13px;
+      color: #4a3b35;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: #e89cae;
+    }
+
+    .field-grow {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .add-event-btn {
+      background: #e89cae;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-event-btn:hover {
+      background: #d98297;
+    }
+
+    /* 當日行程清單 */
+    .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .event-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fffaf7;
+      border: 1px solid #f0dfd9;
+      border-left: 4px solid #e89cae;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .event-item.cat-urgent { border-left-color: #e05a6d; }
+    .event-item.cat-work { border-left-color: #5a82c4; }
+    .event-item.cat-life { border-left-color: #5fa36b; }
+    .event-item.cat-love { border-left-color: #eb7da0; }
+
+    .event-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .event-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #8c756c;
+    }
+
+    .time-chip {
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      background: #f5e6e1;
+      color: #5c433c;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .event-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #4a3b35;
+      word-break: break-word;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: #bda69e;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .del-btn:hover {
+      background: #fbe8ec;
+      color: #d45d79;
+    }
+
+    .empty-hint {
+      text-align: center;
+      color: #a38c84;
+      font-size: 13px;
+      padding: 20px 0;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(58, 45, 42, 0.92);
+      color: #fff8f5;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="top-bar">
+    <div class="top-left">
+      <button class="back-btn" onclick="window.location.href='./index.html'">🔙 回到辦公桌</button>
+      <span class="page-title">📅 手帳月曆</span>
+      <div class="countdown-badge" id="countdownBadge">💗 距離下個約定還有 0 天</div>
+    </div>
+    <div class="top-right">
+      <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- 左側：完整月曆格子 -->
+    <section class="paper-card">
+      <div class="cal-header">
+        <div class="month-title" id="monthTitle">2026 年 12 月</div>
+        <div class="cal-nav-group">
+          <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+          <button class="nav-btn" onclick="goToday()">今天</button>
+          <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+        </div>
+      </div>
+
+      <div class="weekdays-row">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+
+      <div class="days-grid" id="daysGrid"></div>
+    </section>
+
+    <!-- 右側：選取日期的行程明細與貼紙 -->
+    <aside class="paper-card">
+      <div class="detail-header">
+        <div class="selected-date-title" id="selectedDateTitle">12 月 20 日</div>
+        <div class="selected-weekday" id="selectedWeekday">星期日</div>
+      </div>
+
+      <!-- 每日貼紙印章 -->
+      <div class="sticker-bar">
+        <div class="sticker-label">✨ 當日心情印章</div>
+        <div class="sticker-list" id="stickerList"></div>
+      </div>
+
+      <!-- 新增行程表單 -->
+      <div class="event-form">
+        <div class="form-row">
+          <select class="field-select" id="eventCatSelect">
+            <option value="urgent">🔴 重要/急件</option>
+            <option value="work" selected>💼 工作</option>
+            <option value="life">🌿 日常</option>
+            <option value="love">💗 約定/紀念日</option>
+          </select>
+          <input type="time" class="field-input" id="eventTimeInput" title="可選填時間（今日行程會同步提醒）" />
+        </div>
+        <div class="form-row">
+          <input type="text" class="field-input field-grow" id="eventTitleInput" placeholder="輸入行程內容，按 Enter 新增..." onkeydown="if(event.key==='Enter') addEvent()" />
+          <button class="add-event-btn" onclick="addEvent()">新增</button>
+        </div>
+      </div>
+
+      <!-- 當日行程清單 -->
+      <div class="events-list" id="eventsList"></div>
+    </aside>
+  </main>
+
+  <div class="toast-banner" id="toastBanner">提示訊息</div>
+
+  <script>
+    // ==========================================
+    // 共用儲存鍵值（與 index.html / monitor.html 互通）
+    // ==========================================
+    const KEYS = {
+      COINS: 'yuxi_desk_coins',
+      EVENTS: 'yuxi_desk_events',
+      STICKERS: 'yuxi_desk_stickers',
+      REMINDERS: 'yuxi_desk_reminders'
+    };
+
+    const STICKER_OPTIONS = ['😊', '💻', '🧋', '😴', '✨', '🌧️', '🎉', '💪'];
+    const CAT_LABELS = {
+      urgent: '🔴 重要/急件',
+      work: '💼 工作',
+      life: '🌿 日常',
+      love: '💗 約定/紀念日'
+    };
+    const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+    let eventsMap = JSON.parse(localStorage.getItem(KEYS.EVENTS) || '{}');
+    let stickersMap = JSON.parse(localStorage.getItem(KEYS.STICKERS) || '{}');
+
+    const now = new Date();
+    let viewYear = now.getFullYear();
+    let viewMonth = now.getMonth();
+    let selectedDateStr = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+    function formatDateKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function saveData() {
+      localStorage.setItem(KEYS.EVENTS, JSON.stringify(eventsMap));
+      localStorage.setItem(KEYS.STICKERS, JSON.stringify(stickersMap));
+      renderCalendar();
+      renderDayDetail();
+      updateLoveCountdown();
+    }
+
+    // 渲染月曆
+    function renderCalendar() {
+      document.getElementById('monthTitle').textContent = `${viewYear} 年 ${viewMonth + 1} 月`;
+      const grid = document.getElementById('daysGrid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+      const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // 上個月補位
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const d = prevMonthDays - i;
+        const cell = createDayCell(viewYear, viewMonth - 1, d, true, todayKey);
+        grid.appendChild(cell);
+      }
+
+      // 本月日期
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = createDayCell(viewYear, viewMonth, d, false, todayKey);
+        grid.appendChild(cell);
+      }
+
+      // 下個月補位（補滿 35 或 42 格）
+      const totalCells = firstDay + daysInMonth;
+      const trailing = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let d = 1; d <= trailing; d++) {
+        const cell = createDayCell(viewYear, viewMonth + 1, d, true, todayKey);
+        grid.appendChild(cell);
+      }
+    }
+
+    function createDayCell(y, m, d, isOther, todayKey) {
+      const dateObj = new Date(y, m, d);
+      const key = formatDateKey(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+      if (isOther) cell.classList.add('other-month');
+      if (key === todayKey) cell.classList.add('today');
+      if (key === selectedDateStr) cell.classList.add('selected');
+
+      const sticker = stickersMap[key] || '';
+      const dayEvents = eventsMap[key] || [];
+      const dotsHtml = dayEvents.slice(0, 5).map(ev => `<span class="event-dot dot-${ev.cat}"></span>`).join('');
+
+      cell.innerHTML = `
+        <div class="day-top">
+          <span class="day-num">${dateObj.getDate()}</span>
+          <span class="day-sticker">${sticker}</span>
+        </div>
+        <div class="dots-row">${dotsHtml}</div>
+      `;
+
+      cell.onclick = () => {
+        selectedDateStr = key;
+        if (isOther) {
+          viewYear = dateObj.getFullYear();
+          viewMonth = dateObj.getMonth();
+        }
+        renderCalendar();
+        renderDayDetail();
+      };
+
+      return cell;
+    }
+
+    // 渲染右側當日明細
+    function renderDayDetail() {
+      const [y, m, d] = selectedDateStr.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      document.getElementById('selectedDateTitle').textContent = `${m} 月 ${d} 日`;
+      document.getElementById('selectedWeekday').textContent = WEEKDAYS[dateObj.getDay()];
+
+      // 貼紙列表
+      const currentSticker = stickersMap[selectedDateStr] || '';
+      const stickerEl = document.getElementById('stickerList');
+      stickerEl.innerHTML = STICKER_OPTIONS.map(em => `
+        <button class="sticker-btn ${currentSticker === em ? 'active' : ''}" onclick="toggleSticker('${em}')">${em}</button>
+      `).join('');
+
+      // 行程清單
+      const listEl = document.getElementById('eventsList');
+      const dayEvents = eventsMap[selectedDateStr] || [];
+      if (dayEvents.length === 0) {
+        listEl.innerHTML = `<div class="empty-hint">這天還沒有安排行程，留給自己好好休息 ✨</div>`;
+        return;
+      }
+
+      listEl.innerHTML = dayEvents.map(ev => `
+        <div class="event-item cat-${ev.cat}">
+          <div class="event-info">
+            <div class="event-meta">
+              ${ev.time ? `<span class="time-chip">${ev.time}</span>` : ''}
+              <span>${CAT_LABELS[ev.cat] || ''}</span>
+            </div>
+            <div class="event-title">${escapeHtml(ev.title)}</div>
+          </div>
+          <button class="del-btn" title="刪除" onclick="deleteEvent(${ev.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleSticker(emoji) {
+      if (stickersMap[selectedDateStr] === emoji) {
+        delete stickersMap[selectedDateStr];
+      } else {
+        stickersMap[selectedDateStr] = emoji;
+      }
+      saveData();
+    }
+
+    function addEvent() {
+      const titleInput = document.getElementById('eventTitleInput');
+      const timeVal = document.getElementById('eventTimeInput').value;
+      const catVal = document.getElementById('eventCatSelect').value;
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      if (!eventsMap[selectedDateStr]) eventsMap[selectedDateStr] = [];
+      eventsMap[selectedDateStr].push({
+        id: Date.now(),
+        title,
+        time: timeVal,
+        cat: catVal
+      });
+
+      eventsMap[selectedDateStr].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+      // 若是「今天的行程」且有填時間，同步寫入 Teams 陪讀室的提醒清單
+      const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      if (selectedDateStr === todayKey && timeVal) {
+        const reminders = JSON.parse(localStorage.getItem(KEYS.REMINDERS) || '[]');
+        reminders.push({ id: Date.now(), time: timeVal, text: title, triggered: false });
+        reminders.sort((a, b) => a.time.localeCompare(b.time));
+        localStorage.setItem(KEYS.REMINDERS, JSON.stringify(reminders));
+        showToast(`📅 已新增行程，並同步至今日桌面提醒（${timeVal}）`);
+      } else {
+        showToast('📅 已新增行程到月曆');
+      }
+
+      titleInput.value = '';
+      document.getElementById('eventTimeInput').value = '';
+      saveData();
+    }
+
+    function deleteEvent(id) {
+      if (!eventsMap[selectedDateStr]) return;
+      eventsMap[selectedDateStr] = eventsMap[selectedDateStr].filter(ev => ev.id !== id);
+      if (eventsMap[selectedDateStr].length === 0) delete eventsMap[selectedDateStr];
+      saveData();
+    }
+
+    // 計算最近一個「💗 約定/紀念日」的倒數天數
+    function updateLoveCountdown() {
+      const badge = document.getElementById('countdownBadge');
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let nearest = null;
+
+      Object.entries(eventsMap).forEach(([dateKey, list]) => {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const targetDate = new Date(y, m - 1, d);
+        const diffDays = Math.round((targetDate - todayStart) / (1000 * 60 * 60 * 24));
+        if (diffDays >= 0) {
+          list.filter(ev => ev.cat === 'love').forEach(ev => {
+            if (!nearest || diffDays < nearest.days) {
+              nearest = { days: diffDays, title: ev.title };
+            }
+          });
+        }
+      });
+
+      if (nearest) {
+        badge.classList.add('show');
+        badge.textContent = nearest.days === 0
+          ? `💗 就是今天：${nearest.title}`
+          : `💗 距離「${nearest.title}」還有 ${nearest.days} 天`;
+      } else {
+        badge.classList.remove('show');
+      }
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    }
+
+    function goToday() {
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      selectedDateStr = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      renderCalendar();
+      renderDayDetail();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // 初始化
+    window.addEventListener('load', () => {
+      document.getElementById('coinCount').textContent = localStorage.getItem(KEYS.COINS) || '0';
+      renderCalendar();
+      renderDayDetail();
+      updateLoveCountdown();
+    });
+  </script>
+</body>
+</html>
