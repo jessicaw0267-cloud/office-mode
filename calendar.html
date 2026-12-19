@@ -24,22 +24,27 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+      overflow-x: hidden;
     }
 
-    /* 頂部導覽列 */
+    /* ==========================================
+       頂部導覽列
+       ========================================== */
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      max-width: 1280px;
+      max-width: 1180px;
       width: 100%;
       margin: 0 auto;
       background: #171717;
       border: 1px solid #333333;
       border-radius: 999px;
       padding: 8px 16px;
+      position: relative;
+      z-index: 20;
     }
 
     .top-left, .top-right {
@@ -86,6 +91,12 @@
       background: #222222;
     }
 
+    .btn-outline.active-edit {
+      background: #f2f2f2;
+      color: #0d0d0d;
+      border-color: #f2f2f2;
+    }
+
     .page-title {
       font-size: 16px;
       font-weight: 700;
@@ -118,15 +129,19 @@
       font-weight: 700;
     }
 
-    /* 主雙欄網格 */
+    /* ==========================================
+       主雙欄網格（兩側預留寬裕黑底放 Q 版圖）
+       ========================================== */
     .main-grid {
       display: grid;
       grid-template-columns: 1.45fr 0.92fr;
       gap: 18px;
-      max-width: 1280px;
+      max-width: 1180px;
       width: 100%;
       margin: 0 auto;
       flex: 1;
+      position: relative;
+      z-index: 10;
     }
 
     @media (max-width: 880px) {
@@ -144,7 +159,139 @@
       flex-direction: column;
     }
 
-    /* 月曆標頭與圖例 */
+    /* ==========================================
+       4 個對角透明圖片插槽（Q版圖與表符）
+       ========================================== */
+    .sticker-slot {
+      position: fixed;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      pointer-events: none; /* 平常鎖定防誤觸 */
+      transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    /* 四個角落位置對應 */
+    .slot-emoji-tl {
+      top: 96px;
+      left: 18px;
+      width: 128px;
+      height: 128px;
+    }
+
+    .slot-yan-tr {
+      top: 84px;
+      right: 16px;
+      width: 168px;
+      height: 196px;
+    }
+
+    .slot-qin-bl {
+      bottom: 20px;
+      left: 16px;
+      width: 168px;
+      height: 196px;
+    }
+
+    .slot-emoji-br {
+      bottom: 36px;
+      right: 20px;
+      width: 128px;
+      height: 128px;
+    }
+
+    .sticker-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* 上下漂浮微動畫（給表符用） */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    @keyframes floatSlowAlt {
+      0%, 100% { transform: translateY(0px) rotate(2deg); }
+      50% { transform: translateY(-9px) rotate(-2deg); }
+    }
+
+    /* 超輕微呼吸感微晃（給言/秦用） */
+    @keyframes gentleSway {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .anim-float-1 img { animation: floatSlow 3.6s ease-in-out infinite; }
+    .anim-float-2 img { animation: floatSlowAlt 4.1s ease-in-out infinite; }
+    .anim-sway img { animation: gentleSway 4.8s ease-in-out infinite; }
+
+    /* 沒圖且不在編輯模式時完全隱形 */
+    .sticker-slot .slot-hint {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #b5b5b5;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .sticker-slot .slot-clear-btn {
+      display: none;
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(13, 13, 13, 0.85);
+      border: 1px solid #f2f2f2;
+      color: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    /* 開啟「編輯貼紙模式」時才顯示虛線框與可點擊 */
+    body.editing-stickers .sticker-slot {
+      pointer-events: auto;
+      cursor: pointer;
+      border: 1.5px dashed rgba(242, 242, 242, 0.5);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    body.editing-stickers .sticker-slot:hover {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    body.editing-stickers .sticker-slot:not(.has-img) .slot-hint {
+      display: block;
+    }
+
+    body.editing-stickers .sticker-slot.has-img .slot-clear-btn {
+      display: flex;
+    }
+
+    /* 窄螢幕／手機直立時自動隱藏兩側裝飾圖避免遮擋 */
+    @media (max-width: 1180px) {
+      .sticker-slot {
+        display: none !important;
+      }
+    }
+
+    /* ==========================================
+       月曆標頭與圖例
+       ========================================== */
     .cal-header {
       display: flex;
       align-items: center;
@@ -198,7 +345,6 @@
       border-color: #f2f2f2;
     }
 
-    /* 星期列 */
     .weekdays-row {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -210,7 +356,6 @@
       letter-spacing: 0.08em;
     }
 
-    /* 日期格子 */
     .days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -284,7 +429,6 @@
       padding: 2px;
     }
 
-    /* 對象記號（暗黑高對比） */
     .event-dot {
       width: 8px;
       height: 8px;
@@ -317,7 +461,6 @@
       color: #8f8f8f;
     }
 
-    /* 心情印章 */
     .sticker-bar {
       background: #1f1f1f;
       border: 1px solid #303030;
@@ -358,7 +501,6 @@
       background: #3d3d3d;
     }
 
-    /* 新增行程表單 */
     .event-form {
       display: flex;
       flex-direction: column;
@@ -434,7 +576,6 @@
       background: #d9d9d9;
     }
 
-    /* 行程清單 */
     .events-list {
       display: flex;
       flex-direction: column;
@@ -523,7 +664,6 @@
       color: #ffffff;
     }
 
-    /* 言祈安的小紙條區 */
     .yan-note-card {
       position: relative;
       background: #202020;
@@ -584,7 +724,7 @@
       border-color: #f2f2f2;
     }
 
-    /* API Key 設定彈窗（精簡版，人設交給共用大腦 js/ai-core.js） */
+    /* API Key 設定彈窗 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -664,10 +804,34 @@
       <div class="countdown-badge" id="countdownBadge">距離下個約定 0 天</div>
     </div>
     <div class="top-right">
+      <button class="btn-outline" id="editStickersBtn" onclick="toggleStickerEditMode()">🎨 編輯貼紙</button>
       <button class="btn-outline" onclick="openApiModal()">⚙️ API Key</button>
       <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
     </div>
   </header>
+
+  <!-- 4 個對角透明圖片插槽 -->
+  <div class="sticker-slot slot-emoji-tl anim-float-1" id="slot-emoji_tl" onclick="triggerStickerUpload('emoji_tl')">
+    <span class="slot-hint">＋<br>左上表符</span>
+    <button class="slot-clear-btn" title="清除圖片" onclick="event.stopPropagation(); clearSticker('emoji_tl')">✕</button>
+  </div>
+
+  <div class="sticker-slot slot-yan-tr anim-sway" id="slot-yan" onclick="triggerStickerUpload('yan')">
+    <span class="slot-hint">＋<br>言（右上）</span>
+    <button class="slot-clear-btn" title="清除圖片" onclick="event.stopPropagation(); clearSticker('yan')">✕</button>
+  </div>
+
+  <div class="sticker-slot slot-qin-bl anim-sway" id="slot-qin" onclick="triggerStickerUpload('qin')">
+    <span class="slot-hint">＋<br>秦（左下）</span>
+    <button class="slot-clear-btn" title="清除圖片" onclick="event.stopPropagation(); clearSticker('qin')">✕</button>
+  </div>
+
+  <div class="sticker-slot slot-emoji-br anim-float-2" id="slot-emoji_br" onclick="triggerStickerUpload('emoji_br')">
+    <span class="slot-hint">＋<br>右下表符</span>
+    <button class="slot-clear-btn" title="清除圖片" onclick="event.stopPropagation(); clearSticker('emoji_br')">✕</button>
+  </div>
+
+  <input type="file" id="stickerFileInput" accept="image/*" style="display: none;" onchange="handleStickerFile(event)" />
 
   <main class="main-grid">
     <!-- 左側：黑底極簡月曆 -->
@@ -707,7 +871,6 @@
         <div class="sticker-list" id="stickerList"></div>
       </div>
 
-      <!-- 新增行程表單 -->
       <div class="event-form">
         <div class="owner-tabs">
           <button class="owner-tab active" data-owner="yuxi" onclick="setOwner('yuxi', this)">宇希</button>
@@ -723,7 +886,6 @@
 
       <div class="events-list" id="eventsList"></div>
 
-      <!-- 言祈安留的小紙條 -->
       <div class="yan-note-card">
         <div class="note-tape"></div>
         <div class="note-header">
@@ -735,7 +897,7 @@
     </aside>
   </main>
 
-  <!-- API Key 設定彈窗（僅留 Key，人設之後統一由 js/ai-core.js 管理） -->
+  <!-- API Key 設定彈窗 -->
   <div class="modal-backdrop" id="apiModal" onclick="closeApiModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3>⚙️ Gemini API Key</h3>
@@ -753,7 +915,6 @@
   <div class="toast-banner" id="toastBanner">提示訊息</div>
 
   <script>
-    // 共用儲存鍵值（未來 js/ai-core.js 直接共用）
     const KEYS = {
       COINS: 'yuxi_desk_coins',
       EVENTS: 'yuxi_desk_events',
@@ -791,6 +952,124 @@
       el._timer = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
+    // ==========================================
+    // 4 個對角透明圖片插槽（IndexedDB 儲存）
+    // ==========================================
+    const DB_NAME = 'YuxiDeskDB';
+    const STORE_NAME = 'images';
+    const SLOT_KEYS = ['emoji_tl', 'yan', 'qin', 'emoji_br'];
+    let activeSlotKey = null;
+
+    function openImageDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveSlotImage(slotKey, dataUrl) {
+      const db = await openImageDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(dataUrl, `cal_sticker_${slotKey}`);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getSlotImage(slotKey) {
+      const db = await openImageDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(`cal_sticker_${slotKey}`);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteSlotImage(slotKey) {
+      const db = await openImageDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(`cal_sticker_${slotKey}`);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function toggleStickerEditMode() {
+      const isEditing = document.body.classList.toggle('editing-stickers');
+      const btn = document.getElementById('editStickersBtn');
+      btn.classList.toggle('active-edit', isEditing);
+      btn.textContent = isEditing ? '✅ 完成貼紙編輯' : '🎨 編輯貼紙';
+      if (isEditing) {
+        showToast('點擊四個角落虛線框即可放上圖片或 GIF');
+      }
+    }
+
+    function triggerStickerUpload(slotKey) {
+      if (!document.body.classList.contains('editing-stickers')) return;
+      activeSlotKey = slotKey;
+      const input = document.getElementById('stickerFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    function renderSlotImage(slotKey, dataUrl) {
+      const slot = document.getElementById(`slot-${slotKey}`);
+      if (!slot) return;
+      const oldImg = slot.querySelector('img');
+      if (oldImg) oldImg.remove();
+
+      if (dataUrl) {
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        img.alt = slotKey;
+        slot.insertBefore(img, slot.firstChild);
+        slot.classList.add('has-img');
+      } else {
+        slot.classList.remove('has-img');
+      }
+    }
+
+    function handleStickerFile(event) {
+      const file = event.target.files[0];
+      if (!file || !activeSlotKey) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        renderSlotImage(activeSlotKey, dataUrl);
+        await saveSlotImage(activeSlotKey, dataUrl);
+        showToast('✨ 貼紙已放上並保存！');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function clearSticker(slotKey) {
+      await deleteSlotImage(slotKey);
+      renderSlotImage(slotKey, null);
+      showToast('已清除該格貼紙');
+    }
+
+    async function loadAllStickers() {
+      for (const key of SLOT_KEYS) {
+        try {
+          const dataUrl = await getSlotImage(key);
+          if (dataUrl) renderSlotImage(key, dataUrl);
+        } catch (e) {}
+      }
+    }
+
+    // ==========================================
+    // 月曆與行程邏輯
+    // ==========================================
     function saveAll() {
       localStorage.setItem(KEYS.EVENTS, JSON.stringify(eventsMap));
       localStorage.setItem(KEYS.STICKERS, JSON.stringify(stickersMap));
@@ -806,7 +1085,6 @@
       btn.classList.add('active');
     }
 
-    // 渲染月曆格子
     function renderCalendar() {
       document.getElementById('monthTitle').textContent = `${viewYear} 年 ${viewMonth + 1} 月`;
       const grid = document.getElementById('daysGrid');
@@ -864,7 +1142,6 @@
       return cell;
     }
 
-    // 渲染當日明細與紙條
     function renderDayDetail() {
       const [y, m, d] = selectedDateStr.split('-').map(Number);
       const dateObj = new Date(y, m - 1, d);
@@ -954,7 +1231,6 @@
       saveAll();
     }
 
-    // 呼叫 Gemini API 產生小紙條（人設之後統一由共用大腦提供）
     async function generateYanNote(forceAlert) {
       const apiKey = (localStorage.getItem(KEYS.API_KEY) || '').trim();
       const persona = (localStorage.getItem(KEYS.PERSONA) || FALLBACK_PERSONA).trim();
@@ -1013,7 +1289,6 @@
       }
     }
 
-    // 共同約定倒數
     function updateCountdown() {
       const badge = document.getElementById('countdownBadge');
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1080,6 +1355,7 @@
       renderCalendar();
       renderDayDetail();
       updateCountdown();
+      loadAllStickers();
     });
   </script>
 </body>
