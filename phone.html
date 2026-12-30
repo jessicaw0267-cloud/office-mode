@@ -1023,4 +1023,60 @@
     }
 
     function closeSettings() {
-      document.getElementBy
+      document.getElementById('settingsModal').classList.remove('active');
+    }
+
+    function saveSettings() {
+      localStorage.setItem(KEYS.API_KEY, document.getElementById('apiKeyInput').value.trim());
+      closeSettings();
+      showToast('已儲存設定');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify({ chatHistory, memos, posts }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `yuxi-phone-backup-${todayKey()}.json`;
+      a.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.chatHistory)) chatHistory = data.chatHistory;
+          if (Array.isArray(data.memos)) memos = data.memos;
+          if (Array.isArray(data.posts)) posts = data.posts;
+          localStorage.setItem(KEYS.CHAT, JSON.stringify(chatHistory));
+          localStorage.setItem(KEYS.MEMOS, JSON.stringify(memos));
+          localStorage.setItem(KEYS.POSTS, JSON.stringify(posts));
+          renderChat();
+          renderFeed();
+          renderMemos();
+          showToast('匯入成功！');
+        } catch (err) {
+          showToast('檔案格式錯誤');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    window.addEventListener('load', () => {
+      updateClock();
+      setInterval(updateClock, 30000);
+      loadAvatars();
+      renderFeed();
+      renderMemos();
+    });
+  </script>
+</body>
+</html>
