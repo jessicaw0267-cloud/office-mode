@@ -1279,20 +1279,8 @@
         renderChat();
       }, 450);
 
-      const persona = (localStorage.getItem(KEYS.PERSONA) || DEFAULT_PERSONA).trim();
-      const recent = chatHistory.slice(-14).map(m => `${m.role === 'user' ? '秦宇希' : '言祈安'}：${m.text}`).join('\n');
-      const prompt = `${persona}\n\n【背景】\n${buildContext()}\n\n【最近對話】\n${recent}\n\n請以言祈安口氣回覆最後一句。拆成 2 到 3 句短句，每句間用「|||」分隔（不要加引號、不要署名）。`;
-
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (!raw) throw new Error();
-        const parts = raw.split('|||').map(s => s.trim()).filter(Boolean).slice(0, 3);
+        const parts = await YanBrain.chat(chatHistory);
         typing.classList.remove('show');
         for (let i = 0; i < parts.length; i++) {
           chatHistory.push({ role: 'yan', text: parts[i], time: nowTimeStr() });
@@ -1302,7 +1290,7 @@
         }
       } catch (e) {
         typing.classList.remove('show');
-        showToast('回覆失敗，請確認 API Key');
+        showToast(e.message === 'MISSING_API_KEY' ? '請先到「設定」填入 API Key' : '回覆失敗，請確認 API Key');
       } finally {
         btn.disabled = false;
       }
@@ -1451,20 +1439,12 @@
       renderFeed(false);
     }
     async function yanComment(id) {
-      const apiKey = (localStorage.getItem(KEYS.API_KEY) || '').trim();
+      const apiKey = YanBrain.getApiKey();
       if (!apiKey) { showToast('請先填入 API Key'); openApp('settings'); return; }
       const p = posts.find(x => x.id === id); if (!p) return;
-      const persona = (localStorage.getItem(KEYS.PERSONA) || DEFAULT_PERSONA).trim();
       showToast('祈安正在打字留言...');
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: `${persona}\n宇希發了 IG 貼文：「${p.text || '（照片）'}」，請簡短留言 1 句（不加引號）。` }] }] })
-        });
-        const data = await res.json();
-        const t = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (!t) throw new Error();
+        const t = await YanBrain.commentPost(p.text || '（照片）');
         p.comments.push({ author: 'yan_qa', text: t });
         localStorage.setItem(KEYS.POSTS, JSON.stringify(posts));
         renderFeed(false);
