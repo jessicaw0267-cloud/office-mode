@@ -16,7 +16,7 @@
   };
 
   // 預設模型（之後想換模型只要改這一行就好）
-  const MODEL = 'gemini-2.5-flash-lite';
+  const MODEL = 'gemini-2.5-flash';
 
   // 純粹保留角色本身個性與語氣（已交往狀態，不綁定 RP 劇情細節）
   const DEFAULT_PERSONA = `你是言祈安，21歲（INTP），資工系大三學生，身高182cm，戴黑框眼鏡，身上有乾淨皂香，平時常穿白T/白帽T配牛仔褲與墨綠飛行外套。
